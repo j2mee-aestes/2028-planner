@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { DayDetail } from '../components/DayDetail';
 import { WeekBoard } from '../components/WeekBoard';
 import { IconChevronLeft, IconChevronRight } from '../components/icons';
-import { Segmented, Sheet } from '../components/ui';
+import { Sheet } from '../components/ui';
 import { addDays, addMonths, eachDay, endOfMonth, fmtMin, isWeekend, kstToday, prettyDate, startOfMonth, startOfWeek, weekday } from '../lib/date';
 import { phaseLabel } from '../lib/plan';
 import { dayMinutes, tasksOf } from '../lib/stats';
 import { useStore } from '../lib/store';
+import { PLAN_START } from '../seed/calendar';
 import { SUBJECTS, subjectOf } from '../seed/subjects';
 
 type Mode = 'month' | 'week' | 'day';
@@ -59,22 +60,24 @@ export function CalendarView() {
     mode === 'month'
       ? `${cursor.slice(0, 4)}년 ${Number(cursor.slice(5, 7))}월`
       : mode === 'week'
-        ? `${prettyDate(startOfWeek(cursor))} – ${prettyDate(addDays(startOfWeek(cursor), 6))}`
+        ? `${prettyDate(startOfWeek(cursor))}~${prettyDate(addDays(startOfWeek(cursor), 6))}`
         : prettyDate(cursor);
 
   const header = (
-    <div className="mb-3 flex flex-wrap items-center gap-2">
-      <button className="icon-btn" onClick={() => move(-1)} aria-label="이전"><IconChevronLeft /></button>
-      <h1 className="min-w-[9rem] text-center">
-        {mode === 'month' ? (
-          <><span className="text-2xl">{Number(cursor.slice(5, 7))}월</span> <span className="text-sm muted">{cursor.slice(0, 4)}</span></>
-        ) : <span className="text-lg">{title}</span>}
-      </h1>
-      <button className="icon-btn" onClick={() => move(1)} aria-label="다음"><IconChevronRight /></button>
-      <button className="btn-outline" onClick={() => { setCursor(today); setSelected(today); }}>오늘</button>
-      <div className="ml-auto">
-        <Segmented value={mode} onChange={setMode} options={[['month', '월'], ['week', '주'], ['day', '일']]} />
+    <div className="mb-3 flex flex-wrap items-end gap-2 px-1">
+      <div className="mr-auto flex items-end gap-1">
+        <button className="icon-btn h-8 w-8" onClick={() => move(-1)} aria-label="이전"><IconChevronLeft size={18} /></button>
+        <h1 className="min-w-[6.5rem] text-center leading-none">
+          {mode === 'month' ? (
+            <><span className="block text-[13px] text-zinc-400">{cursor.slice(0, 4)}년</span><span className="text-[32px]">{Number(cursor.slice(5, 7))}월</span></>
+          ) : <span className="text-lg">{title}</span>}
+        </h1>
+        <button className="icon-btn h-8 w-8" onClick={() => move(1)} aria-label="다음"><IconChevronRight size={18} /></button>
       </div>
+      <button className="pill-d" onClick={() => { setCursor(today); setSelected(today); }}>오늘</button>
+      {(['month', 'week', 'day'] as Mode[]).map((v) => (
+        <button key={v} className={`pill-d ${mode === v ? 'on' : ''}`} onClick={() => setMode(v)}>{{ month: '월', week: '주', day: '일' }[v]}</button>
+      ))}
     </div>
   );
 
@@ -86,59 +89,59 @@ export function CalendarView() {
     const all = [...eachDay(first, last)];
     const weeks = Array.from({ length: all.length / 7 }, (_, i) => all.slice(i * 7, i * 7 + 7));
     const monthMin = all.filter((d) => d.slice(0, 7) === m).reduce((a, d) => a + sum(d).min, 0);
+    const studied = all.filter((d) => d.slice(0, 7) === m && sum(d).min > 0).length;
     body = (
       <div>
-        <div className="mb-3 text-sm muted">
-          이번 달 <span className="text-zinc-900 tabular-nums dark:text-zinc-100">{fmtMin(monthMin)}</span>
+        <div className="panel mb-3 flex items-end justify-between px-5 py-3.5">
+          <div><div className="label">이번 달 순공시간</div>
+            <div className="mt-1 text-[30px] leading-none tabular-nums">{Math.floor(monthMin / 60)}<small className="mx-1 text-[14px] text-zinc-400">시간</small>{monthMin % 60}<small className="ml-1 text-[14px] text-zinc-400">분</small></div></div>
+          <div className="text-right"><div className="label">공부한 날</div><div className="mt-1 text-[30px] leading-none tabular-nums">{studied}<small className="ml-1 text-[14px] text-zinc-400">일</small></div></div>
         </div>
-        <div className="grid grid-cols-7 pb-1 text-center text-xs muted sm:grid-cols-[repeat(7,minmax(0,1fr))_3.5rem]">
+        <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[13px] text-zinc-400 sm:grid-cols-[repeat(7,minmax(0,1fr))_3.5rem]">
           {WD.map((w, i) => <div key={w} className={i === 0 ? 'text-rose-400' : ''}>{w}</div>)}
           <div className="hidden sm:block">주간</div>
         </div>
+        <div className="space-y-1">
         {weeks.map((wk) => (
-          <div key={wk[0]} className="grid grid-cols-7 border-t border-zinc-200/60 dark:border-zinc-800/80 sm:grid-cols-[repeat(7,minmax(0,1fr))_3.5rem]">
+          <div key={wk[0]} className="grid grid-cols-7 gap-1 sm:grid-cols-[repeat(7,minmax(0,1fr))_3.5rem]">
             {wk.map((d) => {
               const s = sum(d);
               const out = d.slice(0, 7) !== m;
               const red = weekday(d) === 0 || !!s.hol;
               const isSel = selected === d && wide;
+              const start = d === PLAN_START;
               return (
-                <button
-                  key={d}
-                  onClick={() => pick(d)}
-                  className={`press group m-0.5 flex min-h-[4.75rem] flex-col gap-1 rounded-2xl p-1.5 text-left sm:min-h-[6rem] sm:p-2 ${
-                    isSel ? 'bg-white shadow-[0_2px_10px_rgba(0,0,0,0.07)] dark:bg-zinc-800' : 'hover:bg-white/70 dark:hover:bg-zinc-900'
-                  } ${out ? 'opacity-30' : ''}`}
-                >
-                  <div className="flex items-center gap-1">
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-full text-sm ${
-                      d === today ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : red ? 'text-rose-400' : ''}`}>
-                      {Number(d.slice(8))}
-                    </span>
-                    {s.off && <span className="text-[10px] muted">휴</span>}
-                  </div>
-                  {plan.events[d] && (
-                    <span className="truncate rounded bg-zinc-100 px-1 text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                      {plan.events[d][0].title.split(' (')[0].split(' ·')[0]}
-                    </span>
-                  )}
-                  {!s.off && s.subj.length > 0 && (
-                    <div className="flex w-full gap-[2px]">
+                <button key={d} onClick={() => pick(d)}
+                  className={`press flex min-h-[4.6rem] flex-col items-center gap-1 rounded-[14px] px-1 pb-1.5 pt-1.5 sm:min-h-[5.6rem] ${
+                    out ? 'bg-transparent text-zinc-300 dark:text-zinc-700'
+                    : start ? 'bg-[#111] text-white dark:bg-zinc-100 dark:text-[#111]'
+                    : s.off ? 'border-[1.5px] border-dashed border-zinc-200 dark:border-zinc-700'
+                    : 'bg-[#f5f5f5] dark:bg-[#1c1c1c]'} ${isSel ? 'ring-[1.5px] ring-[#111] dark:ring-zinc-100' : ''}`}>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[15px] ${
+                    d === today ? 'bg-[#111] text-white dark:bg-zinc-100 dark:text-[#111]' : red && !out && !start ? 'text-rose-400' : ''}`}>
+                    {Number(d.slice(8))}
+                  </span>
+                  {!out && plan.events[d] && <span className="max-w-full truncate px-0.5 text-[10px] text-zinc-500">{plan.events[d][0].title.split(' (')[0].split(' ·')[0]}</span>}
+                  {!out && !s.off && s.subj.length > 0 && (
+                    <div className="flex w-full gap-[2px] px-1">
                       {s.subj.map((x) => (
-                        <span key={x.id} title={`${subjectOf(x.id).name} ${x.done}/${x.n}`} className="h-2 flex-1 rounded-full"
-                          style={x.done === x.n ? { background: subjectOf(x.id).color } : { boxShadow: `inset 0 0 0 1.5px ${subjectOf(x.id).color}`, background: x.done ? `${subjectOf(x.id).color}80` : 'transparent' }} />
+                        <span key={x.id} title={`${subjectOf(x.id).name} ${x.done}/${x.n}`}
+                          className={`h-[3px] flex-1 rounded-full ${x.done === x.n ? (start ? 'bg-white dark:bg-[#111]' : 'bg-[#111] dark:bg-zinc-100') : 'bg-zinc-300 dark:bg-zinc-700'}`} />
                       ))}
                     </div>
                   )}
-                  <span className="mt-auto self-end text-[11px] tabular-nums muted sm:text-xs">{s.min > 0 ? fmtMin(s.min) : ''}</span>
+                  <span className={`mt-auto text-[11px] tabular-nums ${start ? 'opacity-70' : 'text-zinc-500'}`}>
+                    {out ? '' : s.off ? '휴' : start && !s.min ? '시작' : s.min > 0 ? fmtMin(s.min) : ''}
+                  </span>
                 </button>
               );
             })}
-            <div className="hidden items-end justify-center pb-2 text-xs tabular-nums sm:flex">
-              {(() => { const t = wk.reduce((a, d) => a + sum(d).min, 0); return t ? fmtMin(t) : <span className="font-normal muted">–</span>; })()}
+            <div className="hidden items-end justify-center pb-2 text-[13px] tabular-nums sm:flex">
+              {(() => { const t = wk.reduce((a, d) => a + sum(d).min, 0); return t ? fmtMin(t) : <span className="muted">-</span>; })()}
             </div>
           </div>
         ))}
+        </div>
         <Legend />
       </div>
     );
@@ -196,13 +199,8 @@ function PhaseBar({ d }: { d: string }) {
 
 function Legend() {
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs muted">
-      {SUBJECTS.filter((s) => s.id !== 'etc').map((s) => (
-        <span key={s.id} className="inline-flex items-center gap-1">
-          <span className="h-2 w-3 rounded-full" style={{ background: s.color }} />{s.name}
-        </span>
-      ))}
-      <span className="ml-auto">채움 = 완료 · 테두리 = 남음</span>
+    <div className="mt-3 flex justify-between text-[12px] text-zinc-400">
+      <span>막대 = 과목별 완료 (검정 = 끝)</span><span>점선 = 쉬는 날 · 검정 칸 = 커리 시작</span>
     </div>
   );
 }

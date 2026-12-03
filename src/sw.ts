@@ -13,6 +13,8 @@ clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/__/] }));
+// 글꼴(5MB)은 설치 때 받지 않고 처음 쓸 때 한 번 받아 저장
+registerRoute(({ url }) => url.pathname.startsWith('/fonts/'), new CacheFirst({ cacheName: 'app-fonts' }));
 registerRoute(
   ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
   new CacheFirst({ cacheName: 'fonts', plugins: [new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 31536000 })] }),

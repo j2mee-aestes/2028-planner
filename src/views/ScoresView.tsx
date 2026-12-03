@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ScoreModal } from '../components/ScoreModal';
 import { IconPlus } from '../components/icons';
-import { inkVars, Segmented } from '../components/ui';
+import { inkVars, Segmented, Tabs } from '../components/ui';
 import { monthKey } from '../lib/date';
 import { useStore } from '../lib/store';
 import type { Score } from '../lib/types';
 import { SUBJECTS, subjectOf } from '../seed/subjects';
 import { ChartTooltip } from './StatsView';
 import { WrongNotesView } from '../components/WrongNotes';
+import { DdayCard } from '../components/DdayCard';
 
 type Tab = 'official' | 'self' | 'notes';
 type Filter = 'all' | 'official' | 'self';
@@ -51,7 +52,8 @@ export function ScoresView() {
         <h1 className="text-lg">성적</h1>
         <button className="btn-primary" onClick={() => setEdit({ type: tab === 'notes' ? 'self' : tab })}><IconPlus size={15} />성적 입력</button>
       </div>
-      <Segmented value={tab} onChange={setTab} options={[['official', '학교 응시'], ['self', '내가 푼 모고'], ['notes', '오답노트']]} />
+      <DdayCard />
+      <Tabs value={tab} onChange={setTab} options={[['official', '학교 응시'], ['self', '내가 푼 모고'], ['notes', '오답노트']]} />
       {tab === 'notes' ? <WrongNotesView /> : <>
 
       <section className="space-y-3">

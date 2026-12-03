@@ -141,7 +141,7 @@ export function StatsView() {
             {mockMonths.map((m) => (
               <tr key={m} className={`border-t border-zinc-100 dark:border-zinc-800 ${m === monthKey(today) ? '' : ''}`}>
                 <td className="py-1">{m.slice(0, 4)}.{m.slice(5)}</td>
-                {mockSubs.map((id) => <td key={id} className="px-2 text-right">{mocks[m]?.[id] ?? '–'}</td>)}
+                {mockSubs.map((id) => <td key={id} className="px-2 text-right">{mocks[m]?.[id] ?? '-'}</td>)}
               </tr>
             ))}
             <tr className="border-t-2 border-zinc-200 dark:border-zinc-700">

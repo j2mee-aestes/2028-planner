@@ -138,7 +138,7 @@ export function SettingsView({ email }: { email?: string | null }) {
         <ul className="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
           {plan.stats.map(({ track, total, assigned, first, last }) => (
             <li key={track.id} className="flex items-center gap-2 py-1.5">
-              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: subjectOf(track.subject).color }} />
+              <span className="w-12 shrink-0 text-[13px] text-zinc-400">{subjectOf(track.subject).name.replace('통합', '')}</span>
               <span className="min-w-0 flex-1 truncate">{track.title}{track.tentative ? ' (미확정)' : ''}</span>
               <span className="text-xs tabular-nums muted">{first ? `${prettyDate(first)}~${prettyDate(last!)}` : '-'}</span>
               <span className={`w-14 text-right text-xs tabular-nums ${assigned < total ? ' text-amber-600' : 'muted'}`}>{assigned}/{total}</span>

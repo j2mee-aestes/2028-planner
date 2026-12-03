@@ -5,7 +5,7 @@ import { useTaskActions } from '../lib/actions';
 import { fmtMin, uid, wdName, weekday } from '../lib/date';
 import { dayMinutes, tasksOf } from '../lib/stats';
 import { useStore } from '../lib/store';
-import { SUBJECTS, subjectOf } from '../seed/subjects';
+import { SUBJECTS } from '../seed/subjects';
 import { IconPlus } from './icons';
 import { TaskRow } from './TaskRow';
 import { SubjectSelect } from './ui';
@@ -89,7 +89,7 @@ export function WeekBoard({ days, today, onOpen }: { days: string[]; today: stri
           const red = weekday(d) === 0 || plan.holidays.has(d);
           return (
             <section key={d} data-day={d}
-              className={`flex w-[86vw] max-w-[22rem] shrink-0 snap-start flex-col rounded-[22px] p-2.5 transition-[box-shadow,background-color] duration-200 sm:w-[19rem] ${isToday ? 'bg-zinc-200/70 dark:bg-zinc-800/70' : 'bg-zinc-100/80 dark:bg-zinc-900/60'} ${drag && drag.over === d && drag.from !== d ? 'shadow-[inset_0_0_0_2px_#18181b] dark:shadow-[inset_0_0_0_2px_#fafafa]' : ''}`}>
+              className={`flex w-[86vw] max-w-[22rem] shrink-0 snap-start flex-col rounded-[22px] p-2.5 transition-[box-shadow,background-color] duration-200 sm:w-[19rem] ${isToday ? 'bg-[#ebebeb] dark:bg-[#262626]' : 'bg-[#f5f5f5] dark:bg-[#1c1c1c]'} ${drag && drag.over === d && drag.from !== d ? 'shadow-[inset_0_0_0_2px_#111] dark:shadow-[inset_0_0_0_2px_#fafafa]' : ''}`}>
               <button className="press mb-2 flex items-end gap-2 rounded-2xl px-2 py-1.5 text-left" onClick={() => onOpen(d)}>
                 <span className={`text-3xl leading-none ${red ? 'text-rose-400' : ''}`}>{wdName(d)}</span>
                 <span className="pb-0.5 text-sm muted">{Number(d.slice(5, 7))}/{Number(d.slice(8))}</span>
@@ -117,7 +117,7 @@ export function WeekBoard({ days, today, onOpen }: { days: string[]; today: stri
       {drag && createPortal(
         <div className="pointer-events-none fixed left-0 top-0 z-[60] rounded-2xl bg-white px-4 py-3 text-base shadow-[0_12px_40px_rgba(0,0,0,0.22)] dark:bg-zinc-800"
           style={{ width: drag.w, transform: `translate(${drag.x - drag.w / 2}px, ${drag.y - 28}px) rotate(-1.5deg) scale(1.04)` }}>
-          <span className="absolute inset-y-3 left-0 w-[3px] rounded-full" style={{ background: subjectOf(drag.t.subject).color }} />
+          <span className="absolute inset-y-3 left-0 w-[3px] rounded-full bg-[#111]" />
           {drag.t.title}
           <div className="mt-0.5 text-xs muted">{drag.over !== drag.from ? `→ ${wdName(drag.over)} ${Number(drag.over.slice(5, 7))}/${Number(drag.over.slice(8))}로 옮기기` : '다른 요일로 끌어 놓기'}</div>
         </div>,

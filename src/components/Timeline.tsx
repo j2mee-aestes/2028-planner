@@ -53,14 +53,13 @@ export function Timeline({ date, tasks }: { date: string; tasks: DayTask[] }) {
   const nowMin = date === kstToday() ? kstMin(now) : null;
 
   return (
-    <div className="card p-4">
+    <div className="pt-1">
       {loose.length > 0 && (
         <div className="mb-3">
           <div className="label mb-1.5">시간 미정 · 눌러서 시작 시각 지정</div>
           <div className="flex flex-wrap gap-1.5">
             {loose.map((t) => (
-              <label key={t.id} className={`press relative cursor-pointer rounded-full py-1 pl-2 pr-2.5 text-xs ${t.done ? 'opacity-50 line-through' : ''}`}
-                style={{ background: `${subjectOf(t.subject).color}55` }}>
+              <label key={t.id} className={`pill-d press relative cursor-pointer py-0.5 ${t.done ? 'opacity-40 line-through' : ''}`}>
                 {t.title}
                 <input type="time" step={600} className="absolute inset-0 cursor-pointer opacity-0" aria-label={`${t.title} 시작 시각`}
                   onChange={(e) => e.target.value && setSlot(t.id, e.target.value)} />
@@ -80,15 +79,14 @@ export function Timeline({ date, tasks }: { date: string; tasks: DayTask[] }) {
         <span />
         <div className="relative mr-1.5">
           {pBlocks.map(({ key, top, h, lane, lanes, item: t }) => {
-            const c = subjectOf(t.subject);
             return (
-              <div key={key} className="absolute overflow-hidden rounded-xl px-2 py-1 text-xs shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-[top] duration-300"
-                style={{ top, height: h, left: `${(lane / lanes) * 100}%`, width: `calc(${100 / lanes}% - 3px)`, background: `${c.color}${t.done ? '55' : 'cc'}`, color: '#18181b' }}>
+              <div key={key} className={`absolute overflow-hidden rounded-lg border-l-[3px] border-[#111] bg-[#efefef] px-2 py-1 text-[13px] transition-[top] duration-300 dark:border-zinc-200 dark:bg-[#262626] ${t.done ? 'opacity-50' : ''}`}
+                style={{ top, height: h, left: `${(lane / lanes) * 100}%`, width: `calc(${100 / lanes}% - 3px)` }}>
                 <div className={`truncate pr-4 ${t.done ? 'line-through opacity-60' : ''}`}>{t.title}</div>
                 <div className="text-[10px] opacity-60">{slots[t.id]} · {fmtHM(dur(t))}</div>
                 <input type="time" step={600} value={slots[t.id]} className="absolute inset-0 cursor-pointer opacity-0" aria-label="시각 변경"
                   onChange={(e) => e.target.value && setSlot(t.id, e.target.value)} />
-                <button className="absolute right-1 top-1 rounded-full bg-white/60 p-0.5" onClick={() => setSlot(t.id)} aria-label="시간 지정 해제"><IconClose size={11} /></button>
+                <button className="absolute right-1 top-1 rounded-full bg-white/70 p-0.5 dark:bg-black/40" onClick={() => setSlot(t.id)} aria-label="시간 지정 해제"><IconClose size={11} /></button>
               </div>
             );
           })}
@@ -96,8 +94,8 @@ export function Timeline({ date, tasks }: { date: string; tasks: DayTask[] }) {
         <div className="relative">
           {aBlocks.map(({ key, top, h, lane, lanes, item: l }) => (
             <div key={key} title={`${subjectOf(l.subject).name} ${fmtHM(l.e - l.s)}`}
-              className={`absolute rounded-lg ${l.live ? 'animate-pulse' : ''}`}
-              style={{ top, height: h, left: `${(lane / lanes) * 100}%`, width: `calc(${100 / lanes}% - 2px)`, background: subjectOf(l.subject).color }} />
+              className={`absolute rounded-md bg-[#111] dark:bg-zinc-200 ${l.live ? 'animate-pulse' : ''}`}
+              style={{ top, height: h, left: `${(lane / lanes) * 100}%`, width: `calc(${100 / lanes}% - 2px)` }} />
           ))}
         </div>
         {nowMin !== null && nowMin >= START * 60 && (

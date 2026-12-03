@@ -112,7 +112,7 @@ export function ScoreModal({ initial, onClose }: { initial: Partial<Score> | nul
                           key={n}
                           onClick={() => toggleWrong(id, n)}
                           className={`press h-8 rounded-lg text-xs tabular-nums transition-colors ${on ? 'text-white' : 'bg-zinc-100 dark:bg-zinc-800'}`}
-                          style={on ? { background: sub.ink } : undefined}
+                          style={on ? { background: '#111' } : undefined}
                         >
                           {n}
                         </button>

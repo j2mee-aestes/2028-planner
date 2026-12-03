@@ -9,8 +9,9 @@ export const inkVars = (id: string) => {
   return { '--ink': s.ink, '--pastel': s.color } as CSSProperties;
 };
 
-export function Dot({ subject, filled = true, size = 8 }: { subject: string; filled?: boolean; size?: number }) {
-  const c = subjectOf(subject).color;
+/** 과목 점: 흑백 스타일이라 기본은 검정/회색. color=true 면 과목 파스텔 (차트·범례용) */
+export function Dot({ subject, filled = true, size = 8, color = false }: { subject: string; filled?: boolean; size?: number; color?: boolean }) {
+  const c = color ? subjectOf(subject).color : filled ? 'currentColor' : '#c4c4c4';
   return (
     <span className="inline-block shrink-0 rounded-full"
       style={{ width: size, height: size, background: filled ? c : 'transparent', boxShadow: `inset 0 0 0 1.5px ${c}` }} />
@@ -34,20 +35,31 @@ export function SubjectSelect({ value, onChange, className = '' }: { value: stri
   );
 }
 
-/** iOS 스타일 둥근 체크 */
+/** 네모 체크 (완료 = 검정 칸) */
 export function Check({ checked, onChange, label }: { checked: boolean; onChange: () => void; label?: string }) {
   return (
     <button role="checkbox" aria-checked={checked} aria-label={label} onClick={onChange}
-      className="press -m-1.5 flex shrink-0 items-center justify-center p-1.5">
-      <span className={`flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors duration-200 ${
-        checked ? 'check-on bg-zinc-900 dark:bg-zinc-100' : 'border-[1.7px] border-zinc-300 dark:border-zinc-600'}`}>
+      className="press -m-2 flex shrink-0 items-center justify-center p-2">
+      <span className={`flex h-[17px] w-[17px] items-center justify-center rounded-[4px] transition-colors duration-200 ${
+        checked ? 'check-on bg-[#111] dark:bg-zinc-100' : 'border-[1.5px] border-zinc-300 dark:border-zinc-600'}`}>
         {checked && (
-          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" className="text-white dark:text-zinc-900">
-            <path d="M3 7.3l2.6 2.6L11 4.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <svg width="11" height="11" viewBox="0 0 14 14" fill="none" className="text-white dark:text-[#111]">
+            <path d="M3 7.3l2.6 2.6L11 4.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}
       </span>
     </button>
+  );
+}
+
+/** 밑줄 탭 (레퍼런스 스타일) */
+export function Tabs<T extends string>({ value, options, onChange }: { value: T; options: [T, ReactNode][]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex gap-5 border-b border-zinc-100 dark:border-zinc-800">
+      {options.map(([v, l]) => (
+        <button key={v} onClick={() => onChange(v)} className={`tab ${value === v ? 'on' : ''}`}>{l}</button>
+      ))}
+    </div>
   );
 }
 
@@ -87,7 +99,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div className={`sheet-backdrop absolute inset-0 bg-black/25 backdrop-blur-[6px] ${closing ? 'closing' : ''}`} onClick={close} />
-      <div className={`sheet-panel relative flex max-h-[92vh] w-full flex-col rounded-t-[28px] bg-white/95 shadow-2xl backdrop-blur-xl dark:bg-zinc-900/95 sm:max-w-lg sm:rounded-[24px] ${closing ? 'closing' : ''}`}
+      <div className={`sheet-panel relative flex max-h-[92vh] w-full flex-col rounded-t-[28px] bg-white shadow-2xl dark:bg-[#1a1a1a] sm:max-w-lg sm:rounded-[24px] ${closing ? 'closing' : ''}`}
         style={!touched ? undefined : closing ? { transform: `translateY(${drag}px)` }
           : { transform: `translateY(${drag}px)`, animation: 'none', transition: dragging ? 'none' : 'transform .4s var(--ease-spring)' }}>
         <div className="cursor-grab touch-none px-5 pb-2 pt-2 sm:pt-4" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
@@ -106,9 +118,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="card p-4">
+    <div className="panel p-4">
       <div className="label">{label}</div>
-      <div className="mt-1 text-2xl tabular-nums">{value}</div>
+      <div className="mt-1 text-3xl tabular-nums">{value}</div>
       {sub && <div className="mt-0.5 text-xs muted">{sub}</div>}
     </div>
   );

@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import { fmtClock, fmtHM } from '../lib/date';
 import { elapsedMs, useTimer } from '../lib/timer';
 import { SUBJECTS, subjectOf } from '../seed/subjects';
-import { IconChevronDown, IconStop, IconTimer } from './icons';
-import { inkVars, toast } from './ui';
+import { IconChevronDown, IconStop } from './icons';
+import { Potato } from './Potato';
+import { toast } from './ui';
 
 const OPEN_EVENT = 'planner:focus-open';
 /** 다른 곳(시작 버튼, 미니 바)에서 집중 화면 열기 */
@@ -22,8 +23,8 @@ function AnalogClock({ ms, color, ink, paused }: { ms: number; color: string; in
       transform={`rotate(${deg} 100 100)`} />
   );
   return (
-    <svg viewBox="0 0 200 200" className="h-full w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)]" role="img" aria-label={`경과 ${fmtClock(ms)}`}>
-      <circle cx="100" cy="100" r="97" className="fill-white dark:fill-zinc-900" />
+    <svg viewBox="0 0 200 200" className="h-full w-full drop-shadow-[0_16px_40px_rgba(0,0,0,0.10)]" role="img" aria-label={`경과 ${fmtClock(ms)}`}>
+      <circle cx="100" cy="100" r="97" className="fill-white dark:fill-[#1a1a1a]" />
       <circle cx="100" cy="100" r={R} fill="none" strokeWidth="5" className="stroke-zinc-100 dark:stroke-zinc-800" />
       <circle cx="100" cy="100" r={R} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round"
         strokeDasharray={`${(min / 60) * C} ${C}`} transform="rotate(-90 100 100)" />
@@ -48,7 +49,7 @@ function AnalogClock({ ms, color, ink, paused }: { ms: number; color: string; in
       </g>
       {hand(sec * 6, 70, 1.3, ink, 14)}
       <circle cx="100" cy="100" r="4" fill={ink} />
-      <circle cx="100" cy="100" r="1.6" className="fill-white dark:fill-zinc-900" />
+      <circle cx="100" cy="100" r="1.6" className="fill-white dark:fill-[#1a1a1a]" />
       {paused && <text x="100" y="72" textAnchor="middle" fontSize="10" className="fill-zinc-500">일시정지</text>}
     </svg>
   );
@@ -107,25 +108,25 @@ export function FocusTimer() {
     toast(min > 0 ? `${s.name} ${fmtHM(min)} 저장했어요` : '1분 미만이라 저장하지 않았어요');
   };
 
+  // 최소화: 화면 오른쪽 끝에 쏙 들어간 검정 탭 (누르면 다시 열림)
   if (!open)
     return createPortal(
-      <button onClick={() => setOpen(true)}
-        className="glass press fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/50 py-2 pl-3 pr-4 shadow-[0_8px_30px_rgba(0,0,0,0.14)] dark:border-zinc-700/50 md:bottom-6 md:left-auto md:right-6 md:translate-x-0">
-        <span className={`h-2.5 w-2.5 rounded-full ${rt.pausedAt ? '' : 'animate-pulse'}`} style={{ background: s.color }} />
-        <span className="text-sm">{s.name}</span>
-        <span className="text-sm tabular-nums">{fmtClock(ms)}</span>
-        {rt.pausedAt && <span className="text-xs muted">일시정지</span>}
+      <button onClick={() => setOpen(true)} aria-label={`${s.name} 타이머 열기`}
+        className="edge-in press fixed bottom-[18%] right-0 z-40 flex w-[64px] flex-col items-center gap-1 rounded-l-[24px] bg-[#111] py-4 text-white shadow-[-6px_10px_30px_rgba(0,0,0,0.25)] dark:bg-zinc-100 dark:text-[#111]">
+        <span className="text-white dark:text-[#111]"><Potato mood={rt.pausedAt ? 'idle' : 'study'} size={34} fill="var(--edge-fill)" /></span>
+        <span className="text-[13px]">{s.name.replace('통합', '')}</span>
+        <span className="text-[18px] leading-none tabular-nums">{Math.floor(ms / 60000)}분</span>
+        {rt.pausedAt && <span className="text-[11px] opacity-60">멈춤</span>}
       </button>,
       document.body,
     );
 
   return createPortal(
-    <div className="focus-in fixed inset-0 z-[55] flex flex-col bg-[#f5f5f7]/95 backdrop-blur-2xl dark:bg-black/95"
-      style={{ backgroundImage: `radial-gradient(60% 45% at 50% 42%, ${s.color}55, transparent 70%)` }}>
+    <div className="focus-in fixed inset-0 z-[55] flex flex-col bg-white dark:bg-[#111]">
       <div className="flex items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <button className="icon-btn" onClick={() => setOpen(false)} aria-label="최소화"><IconChevronDown size={22} /></button>
         <select value={rt.subject} onChange={(e) => setSubject(e.target.value)} aria-label="과목"
-          className="subj-ink press mx-auto appearance-none rounded-full bg-white/70 px-4 py-1.5 text-center text-sm outline-none dark:bg-zinc-800/70" style={inkVars(rt.subject)}>
+          className="press mx-auto appearance-none rounded-full border-[1.5px] border-[#111] bg-white px-5 py-1 text-center text-[16px] outline-none dark:border-zinc-200 dark:bg-transparent">
           {SUBJECTS.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
         <span className="w-9 text-right text-xs tabular-nums muted">
@@ -134,12 +135,15 @@ export function FocusTimer() {
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
-        <div className="aspect-square w-[min(78vw,52vh,360px)]">
-          <AnalogClock ms={ms} color={s.color} ink={s.ink} paused={!!rt.pausedAt} />
+        <div className="aspect-square w-[min(74vw,46vh,340px)] text-[#111] dark:text-zinc-100">
+          <AnalogClock ms={ms} color="currentColor" ink="currentColor" paused={!!rt.pausedAt} />
         </div>
-        <div className="text-center">
-          <div className="text-5xl tabular-nums tracking-tight">{fmtClock(ms)}</div>
-          <div className="mt-1 text-sm muted">{rt.pausedAt ? '일시정지됨' : `${s.name} 공부 중`}</div>
+        <div className="flex items-end gap-3">
+          <Potato mood={rt.pausedAt ? 'idle' : 'study'} size={58} fill="var(--potato-fill)" />
+          <div>
+            <div className="text-5xl tabular-nums tracking-tight">{fmtClock(ms)}</div>
+            <div className="mt-1 text-[15px] muted">{rt.pausedAt ? '잠깐 쉬는 중' : `${s.name} 공부 중`}</div>
+          </div>
         </div>
       </div>
 
@@ -152,10 +156,8 @@ export function FocusTimer() {
 
       {ask && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/20 p-6 backdrop-blur-sm">
-          <div className="focus-dialog w-full max-w-xs rounded-[28px] bg-white/95 p-6 text-center shadow-2xl dark:bg-zinc-900/95" role="dialog" aria-modal>
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full" style={{ background: `${s.color}66` }}>
-              <IconTimer size={24} />
-            </div>
+          <div className="focus-dialog w-full max-w-xs rounded-[28px] bg-white p-6 text-center shadow-2xl dark:bg-[#1a1a1a]" role="dialog" aria-modal>
+            <div className="mx-auto mb-1 flex justify-center"><Potato mood="idle" size={52} fill="var(--potato-fill)" /></div>
             <div className="text-lg">{s.name} {fmtHM(Math.round(ms / 60000))}</div>
             <p className="mt-1 text-sm muted">그만두면 {s.name} 공부시간으로 저장되고<br />통계·잔디·주간 회고에 바로 반영돼요.</p>
             <div className="mt-5 grid grid-cols-2 gap-2">

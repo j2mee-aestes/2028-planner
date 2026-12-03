@@ -33,12 +33,12 @@ export function ProgressList() {
           return (
             <li key={t.id}>
               <div className="flex items-baseline gap-2 text-sm">
-                <span className="h-2 w-2 shrink-0 translate-y-[-1px] rounded-full" style={{ background: subjectOf(t.subject).color }} />
+                <span className="w-12 shrink-0 text-[13px] text-zinc-400">{subjectOf(t.subject).name.replace('통합', '')}</span>
                 <span className="min-w-0 flex-1 truncate">{t.title}</span>
                 <span className="tabular-nums">{pct}%</span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%`, background: subjectOf(t.subject).color, transitionTimingFunction: 'var(--ease-spring)' }} />
+                <div className="h-full rounded-full bg-[#111] transition-[width] duration-700 dark:bg-zinc-100" style={{ width: `${pct}%`, transitionTimingFunction: 'var(--ease-spring)' }} />
               </div>
               <div className="mt-1 flex gap-2 text-[11px] muted">
                 <span className="tabular-nums">{t.done}/{t.total}</span>

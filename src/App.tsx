@@ -1,7 +1,7 @@
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useEffect, useMemo, useState } from 'react';
 import { DayDetail } from './components/DayDetail';
-import { IconCalendar, IconChart, IconScore, IconSettings, IconToday } from './components/icons';
+import { Potato } from './components/Potato';
 import { FocusTimer } from './components/FocusTimer';
 import { PracticeReset } from './components/PracticeReset';
 import { PostponedSheet, usePostponed } from './components/PostponedSheet';
@@ -16,12 +16,12 @@ import { SettingsView } from './views/SettingsView';
 import { StatsView } from './views/StatsView';
 
 type View = 'calendar' | 'today' | 'stats' | 'scores' | 'settings';
-const NAV: [View, string, (p: { size?: number }) => JSX.Element][] = [
-  ['calendar', '달력', IconCalendar],
-  ['today', '오늘', IconToday],
-  ['stats', '통계', IconChart],
-  ['scores', '성적', IconScore],
-  ['settings', '설정', IconSettings],
+const NAV: [View, string][] = [
+  ['today', '오늘'],
+  ['calendar', '달력'],
+  ['stats', '통계'],
+  ['scores', '성적'],
+  ['settings', '설정'],
 ];
 
 function Shell({ email }: { email?: string | null }) {
@@ -43,25 +43,30 @@ function Shell({ email }: { email?: string | null }) {
     setSatPrompt(true);
   }, [loaded, today, postponed.length]);
 
+  // 다크 전환 (설정의 시스템/라이트/다크와 같은 저장값 사용)
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const toggleDark = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try { localStorage.setItem('theme', next ? 'dark' : 'light'); } catch {}
+  };
+
   return (
-    <div className="mx-auto flex min-h-screen max-w-7xl">
-      <nav className="sticky top-0 hidden h-screen w-52 shrink-0 flex-col gap-0.5 px-3 py-5 md:flex">
-        <div className="mb-5 px-3">
-          <div className="text-base">2028 수능 플래너</div>
-          <div className="mt-1 inline-block rounded-full bg-zinc-900 px-2 py-0.5 text-xs text-white dark:bg-zinc-100 dark:text-zinc-900">D-{dday}</div>
-        </div>
-        {NAV.map(([v, l, Icon]) => (
-          <button key={v} onClick={() => setView(v)}
-            className={`press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${view === v ? 'bg-white text-zinc-900 shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:bg-zinc-800 dark:text-zinc-50' : 'muted hover:bg-zinc-200/50 dark:hover:bg-zinc-900'}`}>
-            <Icon size={19} />{l}
-          </button>
-        ))}
-      </nav>
-      <main className="min-w-0 flex-1 px-4 pb-28 md:px-6 md:pb-8 md:pt-5">
-        <div className="glass sticky top-0 z-30 -mx-4 mb-3 flex items-center justify-between border-b border-zinc-200/60 px-4 pb-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] dark:border-zinc-800/60 md:hidden">
-          <span className="text-[15px]">2028 수능 플래너</span>
-          <span className="rounded-full bg-zinc-900 px-2.5 py-0.5 text-xs text-white dark:bg-zinc-100 dark:text-zinc-900">D-{dday}</span>
-        </div>
+    <div className="mx-auto min-h-screen max-w-5xl">
+      <header className="glass sticky top-0 z-30 flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6">
+        <span className="pill-d on">D-{dday}</span>
+        <nav className="ml-auto flex items-center gap-3.5 text-[15px] sm:gap-5">
+          {NAV.map(([v, l]) => (
+            <button key={v} onClick={() => setView(v)}
+              className={`press pb-0.5 ${view === v ? 'border-b-[1.5px] border-[#111] text-[#111] dark:border-zinc-100 dark:text-zinc-100' : 'text-zinc-400'}`}>
+              {l}
+            </button>
+          ))}
+          <button onClick={toggleDark} className="press pb-0.5 text-zinc-400">{dark ? '라이트' : '다크'}</button>
+        </nav>
+      </header>
+      <main className="min-w-0 px-4 pb-16 pt-3 md:px-6">
         {!loaded ? <p className="muted">불러오는 중…</p> : (
           <div key={view} className="anim-view">
             {view === 'calendar' && <CalendarView />}
@@ -76,15 +81,6 @@ function Shell({ email }: { email?: string | null }) {
       {loaded && <FocusTimer />}
       <PracticeReset />
       <Toaster />
-      <nav className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 rounded-[26px] border border-white/50 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:border-zinc-700/50 md:hidden">
-        {NAV.map(([v, l, Icon]) => (
-          <button key={v} onClick={() => setView(v)}
-            className={`press flex flex-col items-center gap-0.5 rounded-[20px] py-1.5 text-[10.5px] transition-colors duration-300 ${
-              view === v ? 'bg-zinc-900/[0.06] text-zinc-900 dark:bg-white/10 dark:text-white' : 'text-zinc-400 dark:text-zinc-500'}`}>
-            <Icon size={22} />{l}
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }
@@ -111,8 +107,8 @@ export default function App() {
   if (!backend)
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-        <IconCalendar size={40} />
-        <h1 className="text-xl">2028 수능 플래너</h1>
+        <Potato size={80} />
+        <h1 className="text-2xl">2028 수능 플래너</h1>
         <button className="btn-primary px-6 py-2.5" onClick={() => login().catch((e) => setErr(e.message))}>Google로 로그인</button>
         {err && <p className="text-sm text-red-600">{err}</p>}
       </div>
