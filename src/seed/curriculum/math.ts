@@ -1,5 +1,5 @@
 import type { Track, Unit } from '../../lib/types';
-import { bookUnits, MAPL_CALC_END, MAPL_CALC_MOCKS, MAPL_CALC_TOC } from './books';
+import { bookUnits, hanwangiUnits, MAPL_CALC_END, MAPL_CALC_MOCKS, MAPL_CALC_TOC } from './books';
 import { seq } from './helpers';
 
 // 2028 이해원 스탠다드 패스 (integrate.kr/pass) 기반
@@ -47,7 +47,8 @@ export const MATH: Track[] = [
     perDay: 1,
     examMode: 'half',
     estMin: 90,
-    units: interleave('m-hwk', '한완기', [['대수', 24], ['미적분Ⅰ', 24], ['확통', 18]]),
+    note: '2028 한완기 평가원·수능 3권 차례·페이지 기준. Part0→3 순서로 대수·미적Ⅰ·확통을 하루씩 번갈아. 차례는 curriculum/books.ts',
+    units: hanwangiUnits('m-hwk'),
   },
   {
     id: 'm-hwk-re',
@@ -58,7 +59,7 @@ export const MATH: Track[] = [
     after: 'm-hwk',
     endDate: '2027-03-14',
     estMin: 60,
-    units: seq('m-hwk-re', '한완기 오답', 15, {}, (i, n) => `한완기 틀린 문항 다시 풀기 ${i}/${n}`),
+    units: seq('m-hwk-re', '한완기 오답', 5, {}, (i, n) => `한완기 틀린 문항 다시 풀기 ${i}/${n}`),
   },
   {
     id: 'm-n1',

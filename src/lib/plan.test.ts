@@ -158,3 +158,22 @@ describe('국어·영어 모고 큐 (2021~ 기출 → 평가원 2회독 → 씨�
     });
   }
 });
+
+import { hanwangiUnits, bookUnits, MAPL_CALC_TOC, MAPL_CALC_MOCKS, MAPL_CALC_END } from '../seed/curriculum/books';
+describe('교재 목차 → 하루 분량', () => {
+  const pages = (us: { title: string }[], tag = '') => us.filter((u) => u.title.startsWith(tag)).flatMap((u) => {
+    const m = u.title.match(/p\.(\d+)(?:~(\d+))?/)!; const a = +m[1], b = +(m[2] ?? m[1]);
+    return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  }).sort((x, y) => x - y);
+  const contiguous = (ps: number[], from: number, to: number) => {
+    expect(ps[0]).toBe(from); expect(ps.at(-1)).toBe(to); expect(new Set(ps).size).toBe(ps.length); expect(ps.length).toBe(to - from + 1);
+  };
+  it('마플시너지 미적분: p.10~462 빠짐·겹침 없이', () => contiguous(pages(bookUnits('x', MAPL_CALC_TOC, MAPL_CALC_MOCKS, MAPL_CALC_END)), 10, 462));
+  it('한완기 3권: 각 책 p.18~끝 빠짐·겹침 없이, 하루 16쪽 이하(Part0 20쪽)', () => {
+    const us = hanwangiUnits('h');
+    contiguous(pages(us, '[대수]'), 18, 305);
+    contiguous(pages(us, '[미적Ⅰ]'), 18, 315);
+    contiguous(pages(us, '[확통]'), 18, 357);
+    for (const u of us) { const p = pages([u]); expect(p.length).toBeLessThanOrEqual(u.title.includes('P0-') ? 20 : 16); }
+  });
+});

@@ -18,7 +18,7 @@ export function bookUnits(
   toc: TocSection[],
   mocks: TocMock[],
   endPage: number,
-  { target = 12, max = 16, minPerPage = 9 } = {},
+  { target = 12, max = 16, minPerPage = 9, label = '' } = {},
 ): Unit[] {
   // 1) 단원별 범위
   const secs = toc.map((s, i) => ({ ...s, from: s.page, to: (toc[i + 1]?.page ?? mocks[0]?.pages[0] ?? endPage + 1) - 1 }));
@@ -73,7 +73,7 @@ export function bookUnits(
     const pages = d.to - d.from + 1;
     out.push({
       id: id(),
-      title: `${d.labels.join(' + ')}${d.split ? ` ${d.split}` : ''} ${range(d.from, d.to)}`,
+      title: `${label}${d.labels.length > 2 ? `${d.labels[0]} 외 ${d.labels.length - 1}개` : d.labels.join(' + ')}${d.split ? ` ${d.split}` : ''} ${range(d.from, d.to)}`,
       estMin: Math.min(150, Math.max(60, Math.round((pages * minPerPage) / 10) * 10)),
     });
     if (days[i + 1]?.part !== d.part) flushMocks(d.part);
@@ -120,3 +120,77 @@ export const MAPL_CALC_MOCKS: TocMock[] = [
   { name: '중간·기말 모의평가', pages: [447, 451, 455, 459], after: 'end' },
 ];
 export const MAPL_CALC_END = 462;
+
+/* ───────── 2028 한완기 평가원·수능 (이해원 스탠다드 패스) ─────────
+ * integrate.kr 미리보기 차례 기준. Part0 기초 → Part1 필수 → Part2 핵심 → Part3 평가원·수능
+ * 끝 페이지(END)는 차례에 없어 추정값 — 책 받으면 마지막 쪽으로 고쳐 주세요 */
+const sec = (part: string, no: string, name: string, page: number): TocSection => ({ part, no, name, page });
+
+export const HWK_ALGEBRA: TocSection[] = [
+  sec('Part0', 'A1', '지수법칙', 18), sec('Part0', 'A2', '로그의 성질', 28), sec('Part0', 'A3', '지수·로그함수의 그래프', 34),
+  sec('Part0', 'A4', '지수·로그함수의 최대·최소', 36), sec('Part0', 'A5', '지수·로그 방정식', 38), sec('Part0', 'A6', '지수·로그 부등식', 42),
+  sec('Part0', 'B1', '등차수열의 일반항', 44), sec('Part0', 'B2', '등비수열의 일반항', 50), sec('Part0', 'B3', '시그마 계산', 56),
+  sec('Part1', 'C1', '지수·로그 선택과 집중', 64), sec('Part1', 'C2', '거듭제곱근 3가지 등식', 74), sec('Part1', 'C3', '지수·로그 방정식·부등식 밑 통일', 80),
+  sec('Part1', 'C4', '지수·로그함수 점·점근선·역함수', 98), sec('Part1', 'D1', '삼각함수 사이의 관계', 128), sec('Part1', 'D2', '삼각함수의 그래프', 142),
+  sec('Part1', 'D3', '사인·코사인법칙 활용', 156), sec('Part1', 'E1', '등차·등비수열 공식·항 간 관계', 170), sec('Part1', 'E2', '4가지 수열의 합', 184),
+  sec('Part1', 'E3', '귀납적 정의', 204),
+  sec('Part2', 'F', '지수함수와 로그함수', 226), sec('Part2', 'G', '삼각함수', 234), sec('Part2', 'H', '수열', 236),
+  sec('Part3', 'I', '지수함수와 로그함수', 258), sec('Part3', 'J', '삼각함수', 284), sec('Part3', 'K', '수열', 292),
+];
+export const HWK_ALGEBRA_END = 305;
+
+export const HWK_CALC1: TocSection[] = [
+  sec('Part0', 'A1', '함수의 극한에 대한 성질', 18), sec('Part0', 'A2', '그래프에서의 함수의 극한', 24), sec('Part0', 'A3', '연속의 정의', 34),
+  sec('Part0', 'A4', '구간별 함수의 연속성', 36), sec('Part0', 'B1', '미분계수와 도함수', 40), sec('Part0', 'B2', '극대와 극소의 판정', 48),
+  sec('Part0', 'C1', '부정적분과 적분상수', 52), sec('Part0', 'C2', '정적분 계산', 56), sec('Part0', 'C3', '둘러싸인 부분의 넓이', 60),
+  sec('Part1', 'D1', '좌·우극한, 극한값, 함숫값', 64), sec('Part1', 'D2', '수렴하는 함수로 표현하기', 68), sec('Part1', 'D3', '불연속 후보와 구간별 함수', 82),
+  sec('Part1', 'E1', '좌미분계수와 우미분계수', 104), sec('Part1', 'E2', '미분불가능 후보 찾기', 116), sec('Part1', 'E3', '3가지 접선 유형', 124),
+  sec('Part1', 'E4', '극값의 정의·판정과 도함수의 부호', 142), sec('Part1', 'E5', '속도와 가속도', 188), sec('Part1', 'F1', '부정적분과 차수 추적', 196),
+  sec('Part1', 'F2', '정적분 계산, 기함수·우함수', 202), sec('Part1', 'F3', '정적분으로 표현된 함수', 214), sec('Part1', 'F4', '정적분의 기하적 의미', 228),
+  sec('Part1', 'F5', '위치의 변화량과 움직인 거리', 248),
+  sec('Part2', 'G', '함수의 극한과 연속', 264), sec('Part2', 'H', '미분', 268), sec('Part2', 'I', '적분', 274),
+  sec('Part3', 'J', '함수의 극한과 연속', 280), sec('Part3', 'K', '미분', 286), sec('Part3', 'L', '적분', 300),
+];
+export const HWK_CALC1_END = 315;
+
+export const HWK_PROB: TocSection[] = [
+  sec('Part0', 'A1', '기본 순열', 18), sec('Part0', 'A2', '같은 것이 있는 순열', 20), sec('Part0', 'A3', '기본 조합', 22),
+  sec('Part0', 'A4', '이항정리 계산', 24), sec('Part0', 'B1', '확률과 벤다이어그램', 28), sec('Part0', 'B2', '조건부확률 (1)', 34),
+  sec('Part0', 'B3', '조건부확률 (2)', 38), sec('Part0', 'C1', '이항분포 계산', 42),
+  sec('Part1', 'D1', '합의 법칙과 곱의 법칙', 48), sec('Part1', 'D2', '같은 것이 있는 순열과 응용', 60), sec('Part1', 'D3', '중복조합의 활용', 70),
+  sec('Part1', 'D4', '이항정리 공식 대입', 96), sec('Part1', 'D5', '조합 공식과 파스칼의 삼각형', 102), sec('Part1', 'E1', '경우의 수 관점과 확률 관점', 106),
+  sec('Part1', 'E2', '확률의 곱셈정리', 138), sec('Part1', 'E3', '조건부확률 풀이 알고리즘', 144), sec('Part1', 'E4', '사건의 독립', 168),
+  sec('Part1', 'E5', '독립시행의 확률', 172), sec('Part1', 'F1', '이산확률변수의 평균과 분산', 192), sec('Part1', 'F2', '확률변수 aX+b', 204),
+  sec('Part1', 'F3', '이항분포 4가지 동치 관계', 210), sec('Part1', 'F4', '확률밀도함수의 밑넓이', 218), sec('Part1', 'F5', '정규분포 풀이의 핵심', 230),
+  sec('Part1', 'F6', '이항분포는 정규분포로', 250), sec('Part1', 'F7', '표본평균의 평균과 분산', 254), sec('Part1', 'F8', '모평균의 추정', 272),
+  sec('Part1', 'F9', '표본비율과 모비율', 282),
+  sec('Part2', 'G', '경우의 수', 294), sec('Part2', 'H', '확률', 298), sec('Part2', 'I', '통계', 300),
+  sec('Part3', 'J', '경우의 수', 306), sec('Part3', 'K', '확률', 332), sec('Part3', 'L', '통계', 342),
+];
+export const HWK_PROB_END = 357;
+
+/**
+ * 한완기 3권을 Part 별로 묶어서 하루씩 번갈아 (대수 → 미적Ⅰ → 확통 → 대수 …)
+ * Part0(기초)은 하루 16쪽까지 빠르게, Part1~3은 하루 약 12쪽
+ */
+export function hanwangiUnits(prefix: string): Unit[] {
+  const books = [
+    { key: 'alg', label: '[대수] ', toc: HWK_ALGEBRA, end: HWK_ALGEBRA_END },
+    { key: 'cal', label: '[미적Ⅰ] ', toc: HWK_CALC1, end: HWK_CALC1_END },
+    { key: 'prb', label: '[확통] ', toc: HWK_PROB, end: HWK_PROB_END },
+  ];
+  const out: Unit[] = [];
+  for (const part of ['Part0', 'Part1', 'Part2', 'Part3']) {
+    const lists = books.map((b) => {
+      const all = b.toc;
+      const secs = all.filter((x) => x.part === part);
+      const nextPart = all.find((x) => x.part > part);
+      const end = (nextPart?.page ?? b.end + 1) - 1;
+      const easy = part === 'Part0';
+      return bookUnits(`${prefix}-${b.key}-${part.toLowerCase()}`, secs.map((x) => ({ ...x, part: x.part.replace('Part', 'P') })), [], end,
+        { target: easy ? 15 : 12, max: easy ? 20 : 16, minPerPage: easy ? 6 : 9, label: b.label });
+    });
+    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+  }
+  return out;
+}
