@@ -1,4 +1,5 @@
 import type { Track, Unit } from '../../lib/types';
+import { bookUnits, MAPL_CALC_END, MAPL_CALC_MOCKS, MAPL_CALC_TOC } from './books';
 import { seq } from './helpers';
 
 // 2028 이해원 스탠다드 패스 (integrate.kr/pass) 기반
@@ -23,8 +24,8 @@ export const MATH: Track[] = [
     phases: ['winter'],
     startDate: '2026-12-15',
     estMin: 120,
-    note: '겨울방학 예습. 분량(36일)은 진도 보고 조정',
-    units: seq('m-calc2', '마플시너지 미적분Ⅱ', 36, {}, (i, n) => `마플시너지 미적분Ⅱ Day ${i}/${n}`),
+    note: '교재 목차·페이지 기준 하루 약 12쪽. 대단원이 끝나면 그 단원 모의평가, 마지막에 중간·기말 모의평가. 목차는 curriculum/books.ts',
+    units: bookUnits('m-calc2', MAPL_CALC_TOC, MAPL_CALC_MOCKS, MAPL_CALC_END),
   },
   {
     id: 'm-geo',
