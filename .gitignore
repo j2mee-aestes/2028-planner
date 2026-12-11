@@ -1,9 +1,9 @@
-node_modules
-dist
-dev-dist
+*.log
 .env
 .env.local
 .firebase
-*.log
 .push
+dev-dist
+dist
 dist-local
+node_modules

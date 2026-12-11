@@ -23,8 +23,8 @@ export function pastExamUnits(prefix: string, reviewMin: number): Unit[] {
   for (let y = 2021; y <= 2027; y++) {
     const covid = y === 2021; // 2020년 시행: 코로나로 학평 일정 변동
     const edu = (m: number, label: string) =>
-      out.push({ id: `${prefix}-e${y}-${m}`, title: `${y - 1}년 ${label} 고3 학평 (${y}학년도)`, org: '교육청', tentative: covid || undefined });
-    const pg = (k: (typeof PG)[number]) => out.push({ id: `${prefix}-k${y}-${k[0]}`, title: `${y}학년도 ${k[1]}`, org: '평가원' });
+      out.push({ id: `${prefix}-e${y}-${m}`, title: `${y - 1}년 ${label} 고3 학평 (${y}학년도)`, org: '교육청', tentative: covid || undefined, book: '학평 기출' });
+    const pg = (k: (typeof PG)[number]) => out.push({ id: `${prefix}-k${y}-${k[0]}`, title: `${y}학년도 ${k[1]}`, org: '평가원', book: '평가원 기출' });
     edu(3, '3월'); edu(5, '4·5월'); pg(PG[0]); edu(7, '7월'); pg(PG[1]); edu(10, '10월'); pg(PG[2]);
   }
   out.push(...pgRound(prefix, 2, reviewMin));
@@ -35,7 +35,7 @@ const pgRound = (prefix: string, r: number, min: number, availableFrom?: string)
   const out: Unit[] = [];
   for (let y = 2021; y <= 2027; y++)
     for (const [k, n] of PG)
-      out.push({ id: `${prefix}-r${r}-${y}-${k}`, title: `[평가원 ${r}회독] ${y}학년도 ${n}`, org: '평가원', estMin: min, availableFrom });
+      out.push({ id: `${prefix}-r${r}-${y}-${k}`, title: `${y}학년도 ${n}`, org: '평가원', estMin: min, availableFrom, book: `평가원 ${r}회독` });
   return out;
 };
 
@@ -43,5 +43,5 @@ const pgRound = (prefix: string, r: number, min: number, availableFrom?: string)
 export const pastExamRound3 = (prefix: string, min: number) => pgRound(prefix, 3, min, '2027-09-01');
 
 /** 사설 모의고사 묶음. 회차 수·출시일은 추정(tentative) */
-export const privateSet = (prefix: string, label: string, n: number, availableFrom: string): Unit[] =>
-  seq(prefix, label, n, { availableFrom, org: '사설', tentative: true }, (i) => `${label} ${i}회`);
+export const privateSet = (prefix: string, label: string, n: number, availableFrom: string, book = label.split(' ')[0]): Unit[] =>
+  seq(prefix, label, n, { availableFrom, org: '사설', tentative: true, book }, (i) => `${label} ${i}회`);

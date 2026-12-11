@@ -11,7 +11,7 @@ import { SUBJECTS, subjectOf } from '../seed/subjects';
 import { openFocus } from './FocusTimer';
 import { Potato } from './Potato';
 import { PostponedList, PostponedSheet, usePostponed } from './PostponedSheet';
-import { TaskRow } from './TaskRow';
+import { BookTag, TaskRow } from './TaskRow';
 import { Timeline } from './Timeline';
 import { Check, Disclosure, Sheet, SubjectSelect, Tabs } from './ui';
 
@@ -175,7 +175,7 @@ export function DayDetail({ date }: { date: string }) {
                   {late.map((t) => (
                     <li key={`${t.date}-${t.id}`} className="flex items-center gap-3 py-1.5 text-[15px]">
                       <Check checked={false} onChange={() => a.toggle(t, t.date)} label={t.title} />
-                      <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                      <span className="min-w-0 flex-1 truncate">{t.plan?.book && <BookTag book={t.plan.book} />}{t.title}</span>
                       <span className="text-[12px] text-zinc-400">{prettyDate(t.date)}</span>
                       <button className="link" onClick={() => a.postpone(t, t.date)}>미루기</button>
                     </li>

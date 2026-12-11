@@ -36,7 +36,7 @@ export function TaskRow({ t, date, a, size = 'md', drag, dimmed }: {
         ) : (
           <button className={`block w-full text-left ${lg ? 'text-[16px]' : 'text-[16px]'} leading-snug transition-colors duration-300 ${t.done ? 'text-zinc-300 line-through decoration-zinc-300 dark:text-zinc-600' : ''}`}
             onClick={() => { setText(t.title); setEditing(true); }} title="눌러서 수정">
-            {t.kind === 'mock' && <span className="mr-1.5 rounded-md border border-zinc-300 px-1.5 align-[2px] text-[11px] text-zinc-500 dark:border-zinc-600">모고</span>}
+            {t.plan?.book ? <BookTag book={t.plan.book} /> : t.kind === 'mock' && <span className="mr-1.5 rounded-md border border-zinc-300 px-1.5 align-[2px] text-[11px] text-zinc-500 dark:border-zinc-600">모고</span>}
             {t.custom && lg && <span className="mr-1.5 rounded-md bg-[#111] px-1.5 align-[2px] text-[11px] text-white dark:bg-zinc-100 dark:text-[#111]">내 할 일</span>}
             {t.title}
           </button>
@@ -55,4 +55,9 @@ export function TaskRow({ t, date, a, size = 'md', drag, dimmed }: {
       <button className="link shrink-0 pt-[3px]" onClick={() => a.postpone(t, date)}>미루기</button>
     </li>
   );
+}
+
+/** 교재 꼬리표: 마플 · 한완기 대수 · 수특 · 이감 … */
+export function BookTag({ book }: { book: string }) {
+  return <span className="mr-1.5 inline-block rounded-md bg-[#efefef] px-1.5 align-[2px] text-[11px] leading-[18px] text-zinc-600 dark:bg-[#2a2a2a] dark:text-zinc-300">{book}</span>;
 }

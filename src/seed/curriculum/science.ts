@@ -9,6 +9,7 @@ const P = ['winter', 'sem1', 'exam'] as const;
 export const SCIENCE: Track[] = [
   {
     id: 'c-self-w',
+    book: '자습',
     subject: 'sci',
     title: '통합과학 자습',
     kind: 'study',
@@ -18,6 +19,7 @@ export const SCIENCE: Track[] = [
   },
   {
     id: 'c-self-s',
+    book: '자습',
     subject: 'sci',
     title: '통합과학 자습',
     kind: 'study',
@@ -29,6 +31,7 @@ export const SCIENCE: Track[] = [
   },
   {
     id: 'c-ebs1',
+    book: '수특',
     subject: 'sci',
     title: 'EBS 수능특강 통합과학',
     kind: 'study',
@@ -42,6 +45,7 @@ export const SCIENCE: Track[] = [
   },
   {
     id: 'c-ebs2',
+    book: '수완',
     subject: 'sci',
     title: 'EBS 수능완성 통합과학',
     kind: 'study',

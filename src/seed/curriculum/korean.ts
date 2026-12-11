@@ -34,6 +34,7 @@ export const KOREAN: Track[] = [
   },
   {
     id: 'kor-ebs1',
+    book: '수특',
     subject: 'kor',
     title: 'EBS 수능특강 국어',
     kind: 'study',
@@ -48,6 +49,7 @@ export const KOREAN: Track[] = [
   },
   {
     id: 'kor-ebs2',
+    book: '수완',
     subject: 'kor',
     title: 'EBS 수능완성 국어',
     kind: 'study',
@@ -62,6 +64,7 @@ export const KOREAN: Track[] = [
   },
   {
     id: 'kor-ebs-re',
+    book: 'EBS 연계',
     subject: 'kor',
     title: 'EBS 연계 복습 (수특·수완 작품·지문 재정리)',
     kind: 'study',

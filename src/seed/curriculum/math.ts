@@ -18,6 +18,7 @@ const SUBJ3: [string, number][] = [['대수', 12], ['미적분Ⅰ', 12], ['확�
 export const MATH: Track[] = [
   {
     id: 'm-calc2',
+    book: '마플',
     subject: 'math',
     title: '마플시너지 미적분Ⅱ (예습)',
     kind: 'study',
@@ -53,6 +54,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-hwk-re',
+    book: '한완기',
     subject: 'math',
     title: '한완기 오답 1회독 (N제 출간 전)',
     kind: 'study',
@@ -64,6 +66,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-n1',
+    book: 'N제 S1',
     subject: 'math',
     title: '이해원 N제 시즌1',
     kind: 'study',
@@ -76,6 +79,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-n2',
+    book: 'N제 S2',
     subject: 'math',
     title: '이해원 N제 시즌2',
     kind: 'study',
@@ -88,6 +92,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-mock',
+    book: '이해원 모고',
     subject: 'math',
     title: '이해원 모의고사',
     kind: 'mock',
@@ -107,6 +112,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-ebs1',
+    book: '수특',
     subject: 'math',
     title: 'EBS 수능특강 수학',
     kind: 'study',
@@ -119,6 +125,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-ebs2',
+    book: '수완',
     subject: 'math',
     title: 'EBS 수능완성 수학',
     kind: 'study',
@@ -132,6 +139,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-review',
+    book: '오답',
     subject: 'math',
     title: '한완기·N제 오답 복습',
     kind: 'study',
@@ -143,6 +151,7 @@ export const MATH: Track[] = [
   },
   {
     id: 'm-final',
+    book: '파이널',
     subject: 'math',
     title: '파이널 점검 (최근 평가원 재풀이·개념 체크)',
     kind: 'study',

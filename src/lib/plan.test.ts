@@ -161,7 +161,7 @@ describe('국어·영어 모고 큐 (2021~ 기출 → 평가원 2회독 → 씨�
 
 import { hanwangiUnits, bookUnits, MAPL_CALC_TOC, MAPL_CALC_MOCKS, MAPL_CALC_END } from '../seed/curriculum/books';
 describe('교재 목차 → 하루 분량', () => {
-  const pages = (us: { title: string }[], tag = '') => us.filter((u) => u.title.startsWith(tag)).flatMap((u) => {
+  const pages = (us: { title: string; book?: string }[], tag = '') => us.filter((u) => !tag || u.book === tag).flatMap((u) => {
     const m = u.title.match(/p\.(\d+)(?:~(\d+))?/)!; const a = +m[1], b = +(m[2] ?? m[1]);
     return Array.from({ length: b - a + 1 }, (_, i) => a + i);
   }).sort((x, y) => x - y);
@@ -171,20 +171,25 @@ describe('교재 목차 → 하루 분량', () => {
   it('마플시너지 미적분: p.10~462 빠짐·겹침 없이', () => contiguous(pages(bookUnits('x', MAPL_CALC_TOC, MAPL_CALC_MOCKS, MAPL_CALC_END)), 10, 462));
   it('한완기 3권: 각 책 p.18~끝 빠짐·겹침 없이, 하루 16쪽 이하(Part0 20쪽)', () => {
     const us = hanwangiUnits('h');
-    contiguous(pages(us, '[대수]'), 18, 305);
-    contiguous(pages(us, '[미적Ⅰ]'), 18, 315);
-    contiguous(pages(us, '[확통]'), 18, 357);
+    contiguous(pages(us, '한완기 대수'), 18, 305);
+    contiguous(pages(us, '한완기 미적Ⅰ'), 18, 315);
+    contiguous(pages(us, '한완기 확통'), 18, 357);
     for (const u of us) { const p = pages([u]); expect(p.length).toBeLessThanOrEqual(u.title.includes('P0-') ? 20 : 16); }
   });
 });
 
 import { sibalGeoUnits } from '../seed/curriculum/books';
 it('시발점 기하 본책 p.6~299 · 워크북 p.6~95 빠짐·겹침 없이', () => {
-  const got: Record<string, number[]> = { '[시발점]': [], '[워크북]': [] };
-  for (const u of sibalGeoUnits('g'))
-    for (const m of u.title.matchAll(/(\[시발점\]|\[워크북\])[^[]*?p\.(\d+)~(\d+)/g))
-      for (let p = +m[2]; p <= +m[3]; p++) got[m[1]].push(p);
-  for (const [k, [a, b]] of [['[시발점]', [6, 299]], ['[워크북]', [6, 95]]] as const) {
+  const got: Record<string, number[]> = { main: [], wb: [] };
+  for (const u of sibalGeoUnits('g')) {
+    const parts = u.title.split(' + 워크북 ');
+    parts.forEach((part, i) => {
+      const m = part.match(/p\.(\d+)~(\d+)/)!;
+      const key = u.book === '시발점 워크북' || i === 1 ? 'wb' : 'main';
+      for (let p = +m[1]; p <= +m[2]; p++) got[key].push(p);
+    });
+  }
+  for (const [k, [a, b]] of [['main', [6, 299]], ['wb', [6, 95]]] as const) {
     const ps = got[k].sort((x, y) => x - y);
     expect(ps[0]).toBe(a); expect(ps.at(-1)).toBe(b); expect(new Set(ps).size).toBe(ps.length); expect(ps.length).toBe(b - a + 1);
   }

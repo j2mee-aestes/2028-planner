@@ -33,6 +33,7 @@ export interface PostponedItem {
   subject: SubjectId;
   kind: TaskKind;
   custom: boolean;
+  book?: string;
 }
 
 /** 미룬 할 일 전체 (미룬 날짜 오래된 순) */
@@ -44,7 +45,7 @@ export function postponedList(plan: Plan, data: AppData): PostponedItem[] {
       const t = plan.byId[id];
       const snap = e.snap ?? (t && { title: t.title, subject: t.subject, kind: t.kind });
       if (!snap) continue;
-      out.push({ id, date, at: e.postponed, title: e.title ?? snap.title, subject: snap.subject, kind: snap.kind, custom: false });
+      out.push({ id, date, at: e.postponed, title: e.title ?? snap.title, subject: snap.subject, kind: snap.kind, custom: false, book: t?.book });
     }
     for (const c of d.custom ?? [])
       if (c.postponed) out.push({ id: c.id, date, at: c.postponed, title: c.title, subject: c.subject, kind: c.kind, custom: true });

@@ -63,6 +63,19 @@ export function phaseOf(d: string, s: SchoolCalendar): PhaseId {
   return 'sem2';
 }
 
+/** 교재 꼬리표와 겹치는 제목 앞부분 빼기 (예: [수특] 수능특강 국어 3/30 → 국어 3/30) */
+const BOOK_ALIAS: Record<string, string[]> = {
+  수특: ['수능특강', '수특'], 수완: ['수능완성', '수완'], 'N제 S1': ['N제 시즌1'], 'N제 S2': ['N제 시즌2'],
+  '이지영 올인원': ['올인원'], '이지영 고양이': ['고양이'], '포시즌·사설': ['포시즌·사설'], 최태성: ['최태성'],
+  'EBS 연계': ['EBS'], '이해원 모고': ['이해원 모의고사'], 한완기: ['한완기'],
+};
+export function cleanTitle(title: string, book?: string) {
+  if (!book) return title;
+  for (const c of [book, ...(BOOK_ALIAS[book] ?? [])])
+    if (title.startsWith(c + ' ') && title.length > c.length + 3) return title.slice(c.length + 1);
+  return title;
+}
+
 export interface TrackStat {
   track: Track;
   total: number;
@@ -127,7 +140,7 @@ export function generatePlan(settings: Settings, tracks: Track[] = CURRICULUM): 
         if (!min) continue;
         const task: PlanTask = {
           id: `${t.id}:${d}`, trackId: t.id, subject: t.subject, title: `${t.title} ${fmtHM(min)}`,
-          trackTitle: t.title, kind: t.kind, date: d, estMin: min, tentative: t.tentative,
+          trackTitle: t.title, kind: t.kind, date: d, estMin: min, tentative: t.tentative, book: t.book,
         };
         (byDate[d] ??= []).push(task);
         byId[task.id] = task;
@@ -146,12 +159,13 @@ export function generatePlan(settings: Settings, tracks: Track[] = CURRICULUM): 
           id: `${t.id}:${u.id}`,
           trackId: t.id,
           subject: t.subject,
-          title: u.title,
+          title: cleanTitle(u.title, u.book ?? t.book),
           trackTitle: t.title,
           kind: t.kind,
           date: d,
           estMin: u.estMin ?? (n > 1 ? Math.round((t.estMin ?? 60) / n) : t.estMin),
           org: u.org,
+          book: u.book ?? t.book,
           tentative: u.tentative ?? t.tentative,
         };
         (byDate[d] ??= []).push(task);
@@ -189,7 +203,7 @@ export function withReviews(plan: Plan, wrongs: Record<string, WrongNote>): Plan
       const d = nextStudyDay(plan, due);
       const t: PlanTask = {
         id: `wrong-review:${w.id}-${i}`, trackId: 'wrong-review', subject: w.subject, kind: 'study', date: d,
-        title: `오답 재풀이 ${i === 0 ? '1차' : i === 1 ? '2차' : `${i + 1}차`} · ${w.exam} ${w.no}번`, trackTitle: '오답노트', estMin: 10,
+        title: `오답 재풀이 ${i === 0 ? '1차' : i === 1 ? '2차' : `${i + 1}차`} · ${w.exam} ${w.no}번`, trackTitle: '오답노트', estMin: 10, book: '오답노트',
       };
       byDate[d] = [...(byDate[d] ?? []), t];
       byId[t.id] = t;

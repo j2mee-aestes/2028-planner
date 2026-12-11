@@ -5,6 +5,7 @@ import { seq } from './helpers';
 export const SOCIETY: Track[] = [
   {
     id: 's-lec',
+    book: '이지영 올인원',
     subject: 'soc',
     title: '이지영 올인원 개념완성 + 워크북 (통합사회1·2)',
     kind: 'study',
@@ -18,6 +19,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-ebs1',
+    book: '수특',
     subject: 'soc',
     title: 'EBS 수능특강 통합사회',
     kind: 'study',
@@ -30,6 +32,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-past',
+    book: '학평 기출',
     subject: 'soc',
     title: '통합사회 학평 기출 (2022 개정)',
     kind: 'mock',
@@ -52,6 +55,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-ebs-re',
+    book: '수특',
     subject: 'soc',
     title: '수특 통합사회 2회독 · 오답 정리',
     kind: 'study',
@@ -63,6 +67,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-n',
+    book: '이지영 고양이',
     subject: 'soc',
     title: '이지영 고양이 (3단계)',
     kind: 'study',
@@ -76,6 +81,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-ebs2',
+    book: '수완',
     subject: 'soc',
     title: 'EBS 수능완성 통합사회',
     kind: 'study',
@@ -88,6 +94,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-re',
+    book: '이지영 올인원',
     subject: 'soc',
     title: '통합사회 개념 2회독 (배속 복습)',
     kind: 'study',
@@ -99,6 +106,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-link',
+    book: 'EBS 연계',
     subject: 'soc',
     title: '수특·수완 통합사회 연계 복습',
     kind: 'study',
@@ -110,6 +118,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-mock',
+    book: '포시즌·사설',
     subject: 'soc',
     title: '이지영 포시즌 · 사설 실모 (4단계)',
     kind: 'mock',
@@ -122,6 +131,7 @@ export const SOCIETY: Track[] = [
   },
   {
     id: 's-final',
+    book: '파이널',
     subject: 'soc',
     title: '통합사회 파이널 개념·오답 정리',
     kind: 'study',

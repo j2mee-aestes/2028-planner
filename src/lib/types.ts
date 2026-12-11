@@ -23,6 +23,8 @@ export interface Unit {
   tentative?: boolean;
   /** 이 단위만의 예상 시간(분). 없으면 트랙 estMin */
   estMin?: number;
+  /** 교재 이름(짧게). 없으면 트랙 book */
+  book?: string;
 }
 
 /** 내신기간 처리: same=그대로, skip=중단, half=격일, weekdays=지정 요일만(0=일) */
@@ -48,6 +50,8 @@ export interface Track {
   estMin?: number;
   note?: string;
   tentative?: boolean;
+  /** 할 일 목록에 표시할 교재 이름(짧게): 마플, 한완기, 수특 … */
+  book?: string;
   /** 시간 블록 트랙: 요일(0=일)→분. 지정 시 units 대신 해당 요일마다 '○시간' 항목 생성 (기간 끝까지 반복) */
   blocks?: Partial<Record<number, number>>;
   units: Unit[];
@@ -64,6 +68,7 @@ export interface PlanTask {
   estMin?: number;
   org?: string;
   tentative?: boolean;
+  book?: string;
 }
 
 export interface Holiday {

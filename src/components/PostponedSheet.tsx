@@ -4,6 +4,7 @@ import { kstToday, prettyDate, startOfWeek } from '../lib/date';
 import { postponedList } from '../lib/stats';
 import { useStore } from '../lib/store';
 import { subjectOf } from '../seed/subjects';
+import { BookTag } from './TaskRow';
 import { Sheet } from './ui';
 import { WeeklyReview } from './WeeklyReview';
 
@@ -25,7 +26,7 @@ export function PostponedList() {
           <div className="flex items-baseline gap-3">
             <span className="w-12 shrink-0 text-[13px] text-zinc-400">{subjectOf(p.subject).name.replace('통합', '')}</span>
             <span className="min-w-0 flex-1 text-[16px] leading-snug">
-              {p.kind === 'mock' && <span className="mr-1.5 rounded-md border border-zinc-300 px-1.5 align-[2px] text-[11px] text-zinc-500">모고</span>}
+              {p.book ? <BookTag book={p.book} /> : p.kind === 'mock' && <span className="mr-1.5 rounded-md border border-zinc-300 px-1.5 align-[2px] text-[11px] text-zinc-500">모고</span>}
               {p.title}
             </span>
             <span className="shrink-0 text-[12px] text-zinc-400">{prettyDate(p.date)}</span>

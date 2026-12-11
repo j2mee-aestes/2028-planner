@@ -18,7 +18,7 @@ export function bookUnits(
   toc: TocSection[],
   mocks: TocMock[],
   endPage: number,
-  { target = 12, max = 16, minPerPage = 9, label = '' } = {},
+  { target = 12, max = 16, minPerPage = 9, book = '' } = {},
 ): Unit[] {
   // 1) 단원별 범위
   const secs = toc.map((s, i) => ({ ...s, from: s.page, to: (toc[i + 1]?.page ?? mocks[0]?.pages[0] ?? endPage + 1) - 1 }));
@@ -73,7 +73,8 @@ export function bookUnits(
     const pages = d.to - d.from + 1;
     out.push({
       id: id(),
-      title: `${label}${d.labels.length > 2 ? `${d.labels[0]} 외 ${d.labels.length - 1}개` : d.labels.join(' + ')}${d.split ? ` ${d.split}` : ''} ${range(d.from, d.to)}`,
+      book: book || undefined,
+      title: `${d.labels.length > 2 ? `${d.labels[0]} 외 ${d.labels.length - 1}개` : d.labels.join(' + ')}${d.split ? ` ${d.split}` : ''} ${range(d.from, d.to)}`,
       estMin: Math.min(150, Math.max(60, Math.round((pages * minPerPage) / 10) * 10)),
     });
     if (days[i + 1]?.part !== d.part) flushMocks(d.part);
@@ -175,9 +176,9 @@ export const HWK_PROB_END = 357;
  */
 export function hanwangiUnits(prefix: string): Unit[] {
   const books = [
-    { key: 'alg', label: '[대수] ', toc: HWK_ALGEBRA, end: HWK_ALGEBRA_END },
-    { key: 'cal', label: '[미적Ⅰ] ', toc: HWK_CALC1, end: HWK_CALC1_END },
-    { key: 'prb', label: '[확통] ', toc: HWK_PROB, end: HWK_PROB_END },
+    { key: 'alg', label: '한완기 대수', toc: HWK_ALGEBRA, end: HWK_ALGEBRA_END },
+    { key: 'cal', label: '한완기 미적Ⅰ', toc: HWK_CALC1, end: HWK_CALC1_END },
+    { key: 'prb', label: '한완기 확통', toc: HWK_PROB, end: HWK_PROB_END },
   ];
   const out: Unit[] = [];
   for (const part of ['Part0', 'Part1', 'Part2', 'Part3']) {
@@ -188,7 +189,7 @@ export function hanwangiUnits(prefix: string): Unit[] {
       const end = (nextPart?.page ?? b.end + 1) - 1;
       const easy = part === 'Part0';
       return bookUnits(`${prefix}-${b.key}-${part.toLowerCase()}`, secs.map((x) => ({ ...x, part: x.part.replace('Part', 'P') })), [], end,
-        { target: easy ? 15 : 12, max: easy ? 20 : 16, minPerPage: easy ? 6 : 9, label: b.label });
+        { target: easy ? 15 : 12, max: easy ? 20 : 16, minPerPage: easy ? 6 : 9, book: b.label });
     });
     for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]);
   }
@@ -227,24 +228,24 @@ export function sibalGeoUnits(prefix: string): Unit[] {
   const wb = SIBAL_GEO_WB.map((w, i) => ({ ...w, end: (SIBAL_GEO_WB[i + 1]?.page ?? SIBAL_GEO_WB_END + 1) - 1 }));
   let k = 0;
   for (const w of wb) {
-    const wbTitle = `[워크북] STEP${w.step} Theme ${w.from}~${w.to}${w.step === 2 ? ' 종합' : ''} ${range(w.page, w.end)}`;
+    const wbTitle = `STEP${w.step} Theme ${w.from}~${w.to}${w.step === 2 ? ' 종합' : ''} ${range(w.page, w.end)}`;
     const wbPages = w.end - w.page + 1;
     if (w.step === 1) {
       // 본책: 이 워크북 범위의 Theme 들
       const secs = SIBAL_GEO.filter((s) => { const n = +s.no.replace('Theme', ''); return n >= w.from && n <= w.to; });
       const next = SIBAL_GEO.find((s) => +s.no.replace('Theme', '') === w.to + 1);
       const end = (next?.page ?? SIBAL_GEO_END + 1) - 1;
-      const main = bookUnits(`${prefix}-${++k}`, secs, [], end, { target: 15, max: 20, minPerPage: 7, label: '[시발점] ' });
+      const main = bookUnits(`${prefix}-${++k}`, secs, [], end, { target: 15, max: 20, minPerPage: 7, book: '시발점' });
       out.push(...main);
       // 워크북이 7쪽 이하면 본책 마지막 날에 붙이고, 아니면 다음 날 따로
       if (wbPages <= 7) {
         const last = out[out.length - 1];
-        last.title += ` + ${wbTitle}`;
+        last.title += ` + 워크북 ${wbTitle}`;
         last.estMin = Math.min(150, (last.estMin ?? 90) + wbPages * 8);
         continue;
       }
     }
-    out.push({ id: `${prefix}-wb-${w.step}-${w.from}`, title: wbTitle, estMin: Math.min(150, Math.max(60, Math.round((wbPages * 8) / 10) * 10)) });
+    out.push({ id: `${prefix}-wb-${w.step}-${w.from}`, title: wbTitle, book: '시발점 워크북', estMin: Math.min(150, Math.max(60, Math.round((wbPages * 8) / 10) * 10)) });
   }
   return out;
 }

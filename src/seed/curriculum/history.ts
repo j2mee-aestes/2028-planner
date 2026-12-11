@@ -5,6 +5,7 @@ import { seq } from './helpers';
 export const HISTORY: Track[] = [
   {
     id: 'h-lec',
+    book: '최태성',
     subject: 'hist',
     title: 'EBS 최태성 한국사 개념 (무료)',
     kind: 'study',
@@ -16,6 +17,7 @@ export const HISTORY: Track[] = [
   },
   {
     id: 'h-ebs1',
+    book: '수특',
     subject: 'hist',
     title: 'EBS 수능특강 한국사',
     kind: 'study',
@@ -26,6 +28,7 @@ export const HISTORY: Track[] = [
   },
   {
     id: 'h-ebs2',
+    book: '수완',
     subject: 'hist',
     title: 'EBS 수능완성 한국사',
     kind: 'study',
@@ -37,6 +40,7 @@ export const HISTORY: Track[] = [
   },
   {
     id: 'h-mock',
+    book: '평가원 기출',
     subject: 'hist',
     title: '한국사 기출 모고 (20문항 30분)',
     kind: 'mock',
