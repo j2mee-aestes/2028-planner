@@ -177,3 +177,15 @@ describe('교재 목차 → 하루 분량', () => {
     for (const u of us) { const p = pages([u]); expect(p.length).toBeLessThanOrEqual(u.title.includes('P0-') ? 20 : 16); }
   });
 });
+
+import { sibalGeoUnits } from '../seed/curriculum/books';
+it('시발점 기하 본책 p.6~299 · 워크북 p.6~95 빠짐·겹침 없이', () => {
+  const got: Record<string, number[]> = { '[시발점]': [], '[워크북]': [] };
+  for (const u of sibalGeoUnits('g'))
+    for (const m of u.title.matchAll(/(\[시발점\]|\[워크북\])[^[]*?p\.(\d+)~(\d+)/g))
+      for (let p = +m[2]; p <= +m[3]; p++) got[m[1]].push(p);
+  for (const [k, [a, b]] of [['[시발점]', [6, 299]], ['[워크북]', [6, 95]]] as const) {
+    const ps = got[k].sort((x, y) => x - y);
+    expect(ps[0]).toBe(a); expect(ps.at(-1)).toBe(b); expect(new Set(ps).size).toBe(ps.length); expect(ps.length).toBe(b - a + 1);
+  }
+});

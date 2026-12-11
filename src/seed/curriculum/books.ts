@@ -194,3 +194,57 @@ export function hanwangiUnits(prefix: string): Unit[] {
   }
   return out;
 }
+
+/* ───────── 시발점 기하 (본책) + 시발점 워크북 기하 ─────────
+ * 본책 Theme 묶음을 끝내면 그 범위의 워크북 STEP1, 단원(Chapter)이 끝나면 워크북 STEP2
+ * 본책 끝 페이지(SIBAL_GEO_END)는 차례에 없어 추정값 — 책 받으면 마지막 쪽으로 고쳐 주세요 */
+const th = (ch: string, no: number, name: string, page: number): TocSection => ({ part: ch, no: `Theme${no}`, name, page });
+
+export const SIBAL_GEO: TocSection[] = [
+  th('Ch1', 1, '포물선', 6), th('Ch1', 2, '타원', 19), th('Ch1', 3, '쌍곡선', 33), th('Ch1', 4, '이차곡선의 접선', 54),
+  th('Ch1', 5, '기울기가 주어진 접선의 방정식의 활용', 68),
+  th('Ch2', 6, '벡터의 뜻', 96), th('Ch2', 7, '벡터의 덧셈과 뺄셈', 99), th('Ch2', 8, '벡터의 실수배와 평행', 104), th('Ch2', 9, '위치벡터', 118),
+  th('Ch2', 10, '벡터의 일차결합이 나타내는 도형', 131), th('Ch2', 11, '평면벡터의 성분', 139), th('Ch2', 12, '평면벡터의 내적', 146),
+  th('Ch2', 13, '두 평면벡터가 이루는 각의 크기', 161), th('Ch2', 14, '직선의 방정식', 172), th('Ch2', 15, '원의 방정식', 181),
+  th('Ch3', 16, '평면의 결정 조건', 200), th('Ch3', 17, '직선, 평면의 위치 관계', 206), th('Ch3', 18, '직선, 평면이 이루는 각', 211),
+  th('Ch3', 19, '삼수선의 정리', 226), th('Ch3', 20, '정사면체와 정팔면체', 239), th('Ch3', 21, '정사영', 245), th('Ch3', 22, '공간좌표', 265),
+  th('Ch3', 23, '선분의 내분점과 외분점', 276), th('Ch3', 24, '구의 방정식', 285),
+];
+export const SIBAL_GEO_END = 299;
+
+/** 워크북: [Theme 범위, 시작 페이지]. STEP2 는 to=0 (단원 종합). 정답 및 풀이 96쪽부터 */
+export const SIBAL_GEO_WB: { ch: string; step: 1 | 2; from: number; to: number; page: number }[] = [
+  { ch: 'Ch1', step: 1, from: 1, to: 3, page: 6 }, { ch: 'Ch1', step: 1, from: 4, to: 5, page: 19 }, { ch: 'Ch1', step: 2, from: 1, to: 5, page: 26 },
+  { ch: 'Ch2', step: 1, from: 6, to: 8, page: 34 }, { ch: 'Ch2', step: 1, from: 9, to: 10, page: 41 }, { ch: 'Ch2', step: 1, from: 11, to: 13, page: 46 },
+  { ch: 'Ch2', step: 1, from: 14, to: 15, page: 53 }, { ch: 'Ch2', step: 2, from: 6, to: 15, page: 57 },
+  { ch: 'Ch3', step: 1, from: 16, to: 18, page: 66 }, { ch: 'Ch3', step: 1, from: 19, to: 21, page: 72 }, { ch: 'Ch3', step: 1, from: 22, to: 24, page: 80 },
+  { ch: 'Ch3', step: 2, from: 16, to: 24, page: 86 },
+];
+export const SIBAL_GEO_WB_END = 95;
+
+export function sibalGeoUnits(prefix: string): Unit[] {
+  const out: Unit[] = [];
+  const wb = SIBAL_GEO_WB.map((w, i) => ({ ...w, end: (SIBAL_GEO_WB[i + 1]?.page ?? SIBAL_GEO_WB_END + 1) - 1 }));
+  let k = 0;
+  for (const w of wb) {
+    const wbTitle = `[워크북] STEP${w.step} Theme ${w.from}~${w.to}${w.step === 2 ? ' 종합' : ''} ${range(w.page, w.end)}`;
+    const wbPages = w.end - w.page + 1;
+    if (w.step === 1) {
+      // 본책: 이 워크북 범위의 Theme 들
+      const secs = SIBAL_GEO.filter((s) => { const n = +s.no.replace('Theme', ''); return n >= w.from && n <= w.to; });
+      const next = SIBAL_GEO.find((s) => +s.no.replace('Theme', '') === w.to + 1);
+      const end = (next?.page ?? SIBAL_GEO_END + 1) - 1;
+      const main = bookUnits(`${prefix}-${++k}`, secs, [], end, { target: 15, max: 20, minPerPage: 7, label: '[시발점] ' });
+      out.push(...main);
+      // 워크북이 7쪽 이하면 본책 마지막 날에 붙이고, 아니면 다음 날 따로
+      if (wbPages <= 7) {
+        const last = out[out.length - 1];
+        last.title += ` + ${wbTitle}`;
+        last.estMin = Math.min(150, (last.estMin ?? 90) + wbPages * 8);
+        continue;
+      }
+    }
+    out.push({ id: `${prefix}-wb-${w.step}-${w.from}`, title: wbTitle, estMin: Math.min(150, Math.max(60, Math.round((wbPages * 8) / 10) * 10)) });
+  }
+  return out;
+}

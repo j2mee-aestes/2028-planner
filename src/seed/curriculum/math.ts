@@ -1,5 +1,5 @@
 import type { Track, Unit } from '../../lib/types';
-import { bookUnits, hanwangiUnits, MAPL_CALC_END, MAPL_CALC_MOCKS, MAPL_CALC_TOC } from './books';
+import { bookUnits, hanwangiUnits, sibalGeoUnits, MAPL_CALC_END, MAPL_CALC_MOCKS, MAPL_CALC_TOC } from './books';
 import { seq } from './helpers';
 
 // 2028 이해원 스탠다드 패스 (integrate.kr/pass) 기반
@@ -35,7 +35,8 @@ export const MATH: Track[] = [
     phases: ['winter', 'sem1', 'exam'],
     after: 'm-calc2',
     estMin: 120,
-    units: seq('m-geo', '시발점 기하', 28, {}, (i, n) => `시발점 기하 ${i}강 + 워크북 (${i}/${n})`),
+    note: '시발점 기하 본책 Theme 묶음 → 같은 범위 워크북 STEP1, 단원 끝에 워크북 STEP2. 차례는 curriculum/books.ts',
+    units: sibalGeoUnits('m-geo'),
   },
   {
     id: 'm-hwk',
