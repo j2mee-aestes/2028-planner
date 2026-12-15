@@ -15,7 +15,7 @@ export const SCIENCE: Track[] = [
     title: '정석준의 생각 SEASON ZERO',
     kind: 'study',
     phases: ['winter'],
-    startDate: '2026-12-15',
+    startDate: '2026-12-18', // 교재 배송 후 시작
     estMin: 70,
     tentative: true,
     units: seq('c-zero', 'SEASON ZERO', 30, {}, (i, n) => `${i}강 (${i}/${n})`),
