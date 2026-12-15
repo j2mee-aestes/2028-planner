@@ -1,33 +1,53 @@
 import type { Track } from '../../lib/types';
 import { seq } from './helpers';
 
-// 통합과학: 인강 없이 교재만. 12/15 ~ 3학년 1학기 내신기간까지 (이후 학원)
-// 교재는 EBS 수능특강·수능완성만 지정. 나머지는 요일별 자습 시간 블록(교재 자유).
-// 시간 바꾸기: blocks 의 { 요일(0=일): 분 } 수정
+// 통합과학: 대성마이맥 정석준 2028 커리 + EBS. 12/15 ~ 3학년 1학기 내신(기말) 끝까지 (이후 학원)
+// 커리 표: 정석준의 생각 SEASON ZERO 12~1월 · ENCODE 1~3월 · CROSS OUT 1~3월 · DECODE 5~7월 · TRICKY 5~7월
+//          (8~11월 인간실격 모의고사 B/P 는 학원 일정 때문에 아직 넣지 않음)
+// 강의 수·목차는 아직 없어 임시 회차 — 목차 받으면 units 를 실제 강/페이지로 교체
 const P = ['winter', 'sem1', 'exam'] as const;
 
 export const SCIENCE: Track[] = [
   {
-    id: 'c-self-w',
-    book: '자습',
+    id: 'c-zero',
+    book: 'SEASON ZERO',
     subject: 'sci',
-    title: '통합과학 자습',
+    title: '정석준의 생각 SEASON ZERO',
     kind: 'study',
     phases: ['winter'],
-    blocks: { 1: 60, 2: 60, 3: 60, 4: 60, 5: 60, 6: 120 }, // 겨울방학: 월~금 1시간, 토 2시간
-    units: [],
+    startDate: '2026-12-15',
+    estMin: 70,
+    tentative: true,
+    units: seq('c-zero', 'SEASON ZERO', 30, {}, (i, n) => `${i}강 (${i}/${n})`),
   },
   {
-    id: 'c-self-s',
-    book: '자습',
+    id: 'c-encode',
+    book: 'ENCODE',
     subject: 'sci',
-    title: '통합과학 자습',
+    title: '정석준 ENCODE',
     kind: 'study',
-    phases: ['sem1', 'exam'],
+    phases: [...P],
     endAfterExams: true,
-    blocks: { 2: 60, 4: 60, 6: 120 }, // 학기 중: 화·목 1시간, 토 2시간
-    examMode: { weekdays: [6] }, // 내신기간: 토요일만
-    units: [],
+    after: 'c-zero',
+    examMode: 'half',
+    estMin: 70,
+    tentative: true,
+    units: seq('c-encode', 'ENCODE', 40, {}, (i, n) => `${i}강 (${i}/${n})`),
+  },
+  {
+    id: 'c-cross',
+    book: 'CROSS OUT',
+    subject: 'sci',
+    title: '정석준 CROSS OUT',
+    kind: 'study',
+    phases: [...P],
+    endAfterExams: true,
+    startDate: '2027-01-04',
+    weekdays: [2, 4, 6],
+    examMode: 'half',
+    estMin: 60,
+    tentative: true,
+    units: seq('c-cross', 'CROSS OUT', 24, {}, (i, n) => `${i}회 (${i}/${n})`),
   },
   {
     id: 'c-ebs1',
@@ -38,10 +58,40 @@ export const SCIENCE: Track[] = [
     phases: [...P],
     endAfterExams: true,
     startDate: '2027-02-01',
-    weekdays: [1, 3, 5],
+    weekdays: [1, 4],
     examMode: 'half',
     estMin: 60,
     units: seq('c-ebs1', '수능특강 통합과학', 25),
+  },
+  {
+    id: 'c-decode',
+    book: 'DECODE',
+    subject: 'sci',
+    title: '정석준 DECODE',
+    kind: 'study',
+    phases: [...P],
+    endAfterExams: true,
+    startDate: '2027-05-02',
+    weekdays: [1, 3, 5],
+    examMode: 'half',
+    estMin: 70,
+    tentative: true,
+    units: seq('c-decode', 'DECODE', 21, {}, (i, n) => `${i}강 (${i}/${n})`),
+  },
+  {
+    id: 'c-tricky',
+    book: 'TRICKY',
+    subject: 'sci',
+    title: '정석준 TRICKY',
+    kind: 'study',
+    phases: [...P],
+    endAfterExams: true,
+    startDate: '2027-05-02',
+    weekdays: [2, 6],
+    examMode: 'half',
+    estMin: 60,
+    tentative: true,
+    units: seq('c-tricky', 'TRICKY', 14, {}, (i, n) => `${i}회 (${i}/${n})`),
   },
   {
     id: 'c-ebs2',
@@ -53,8 +103,10 @@ export const SCIENCE: Track[] = [
     endAfterExams: true,
     after: 'c-ebs1',
     startDate: '2027-06-08',
+    weekdays: [0, 4],
+    examMode: 'same',
     estMin: 60,
     tentative: true,
-    units: seq('c-ebs2', '수능완성 통합과학', 20),
+    units: seq('c-ebs2', '수능완성 통합과학', 9),
   },
 ];

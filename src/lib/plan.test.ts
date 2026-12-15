@@ -54,9 +54,9 @@ describe('커리 생성', () => {
     for (const [d, n] of [['2027-04-05', 1], ['2027-04-06', 0], ['2027-04-07', 1]] as const)
       expect((p.byDate[d] ?? []).filter((t) => t.trackId === 'kor-mock')).toHaveLength(n);
   });
-  it('과탐 자습 블록은 요일별 시간으로 생성', () => {
-    expect(p.byDate['2027-01-16'].find((t) => t.trackId === 'c-self-w')?.estMin).toBe(120);
-    expect(p.byDate['2027-01-17']?.find((t) => t.trackId === 'c-self-w')).toBeUndefined();
+  it('정석준 SEASON ZERO 12/15 시작, 한완기는 배송 후 12/18 시작', () => {
+    expect(p.byDate['2026-12-15'].some((t) => t.trackId === 'c-zero')).toBe(true);
+    expect(Object.values(p.byId).filter((t) => t.trackId === 'm-hwk').sort((a, b) => a.date.localeCompare(b.date))[0].date).toBe('2026-12-18');
   });
   it('과탐은 1학기 기말 이후 없음', () => {
     const after = Object.entries(p.byDate).filter(([d, ts]) => d > '2027-07-10' && ts.some((t) => t.subject === 'sci'));
@@ -192,5 +192,17 @@ it('시발점 기하 본책 p.6~299 · 워크북 p.6~95 빠짐·겹침 없이', 
   for (const [k, [a, b]] of [['main', [6, 299]], ['wb', [6, 95]]] as const) {
     const ps = got[k].sort((x, y) => x - y);
     expect(ps[0]).toBe(a); expect(ps.at(-1)).toBe(b); expect(new Set(ps).size).toBe(ps.length); expect(ps.length).toBe(b - a + 1);
+  }
+});
+
+import { blzaConceptUnits } from '../seed/curriculum/books';
+it('BLZA 개념편 PART1 p.6~163 · PART2 p.6~185 빠짐·겹침 없이', () => {
+  const us = blzaConceptUnits('b');
+  for (const [tag, end] of [['통사1', 163], ['통사2', 185]] as const) {
+    const ps = us.filter((u) => u.title.startsWith(tag)).flatMap((u) => {
+      const m = u.title.match(/p\.(\d+)(?:~(\d+))?/)!; const a = +m[1], b = +(m[2] ?? m[1]);
+      return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    }).sort((x, y) => x - y);
+    expect(ps[0]).toBe(6); expect(ps.at(-1)).toBe(end); expect(new Set(ps).size).toBe(ps.length); expect(ps.length).toBe(end - 5);
   }
 });

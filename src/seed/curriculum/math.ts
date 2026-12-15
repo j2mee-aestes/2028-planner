@@ -45,7 +45,7 @@ export const MATH: Track[] = [
     title: '한완기 평가원·수능 (대수·미적Ⅰ·확통)',
     kind: 'study',
     phases: ['winter', 'sem1', 'exam'],
-    startDate: '2026-12-15',
+    startDate: '2026-12-18', // 교재 배송 후 시작
     perDay: 1,
     examMode: 'half',
     estMin: 90,
@@ -62,7 +62,7 @@ export const MATH: Track[] = [
     after: 'm-hwk',
     endDate: '2027-03-14',
     estMin: 60,
-    units: seq('m-hwk-re', '한완기 오답', 5, {}, (i, n) => `한완기 틀린 문항 다시 풀기 ${i}/${n}`),
+    units: seq('m-hwk-re', '한완기 오답', 2, {}, (i, n) => `한완기 틀린 문항 다시 풀기 ${i}/${n}`),
   },
   {
     id: 'm-n1',
