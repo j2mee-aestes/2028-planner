@@ -6,8 +6,10 @@ import { seq } from './helpers';
 // 한완기 평가원·수능 3권(2026.12) / N제 시즌1(2027.3) / N제 시즌2(2027.4) / 이해원 모의고사 시즌1~4·Final(5·8·9·10·10월)
 
 /** 대수·미적Ⅰ·확통 을 번갈아 배치 */
-function interleave(prefix: string, book: string, parts: [string, number][]): Unit[] {
-  const lists = parts.map(([name, n]) => seq(`${prefix}-${name}`, `${book} ${name}`, n));
+function interleave(prefix: string, book: string, parts: [string, number][], tag?: string): Unit[] {
+  const lists = parts.map(([name, n]) =>
+    seq(`${prefix}-${name}`, `${book} ${name}`, n).map((u) => (tag ? { ...u, book: `${tag} ${name}` } : u)),
+  );
   const out: Unit[] = [];
   for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]);
   return out;
@@ -45,7 +47,7 @@ export const MATH: Track[] = [
     title: '한완기 평가원·수능 (대수·미적Ⅰ·확통)',
     kind: 'study',
     phases: ['winter', 'sem1', 'exam'],
-    startDate: '2026-12-18', // 교재 배송 후 시작
+    startDate: '2026-12-16', // 교재 도착 (12/16)
     perDay: 1,
     examMode: 'half',
     estMin: 90,
@@ -75,7 +77,7 @@ export const MATH: Track[] = [
     startDate: '2027-03-15',
     examMode: 'half',
     estMin: 90,
-    units: interleave('m-n1', 'N제 시즌1', SUBJ3),
+    units: interleave('m-n1', 'N제 시즌1', SUBJ3, 'N제 S1'),
   },
   {
     id: 'm-n2',
@@ -88,7 +90,7 @@ export const MATH: Track[] = [
     startDate: '2027-04-15',
     examMode: 'half',
     estMin: 90,
-    units: interleave('m-n2', 'N제 시즌2', SUBJ3),
+    units: interleave('m-n2', 'N제 시즌2', SUBJ3, 'N제 S2'),
   },
   {
     id: 'm-mock',
@@ -100,14 +102,13 @@ export const MATH: Track[] = [
     weekdays: [2, 4, 6], // 화·목·토
     examMode: 'skip',
     estMin: 130,
-    note: '시즌3·4·Final 출시일은 2027 패스 기준(9/30, 10/14, 10/26) 준용',
+    note: '보유: 시즌1~4 각 3회 + FINAL 2회. 출간: S1 5월 · S2 8월 · S3 9월 모평 후 · S4 10월 · FINAL 수능 3주 전 (2028 로드맵). 정확한 날은 2027 패스 날짜 준용',
     units: [
-      { id: 'm-mock-6p', title: '6평 대비 이해원 모의고사 (패스 부록)', availableFrom: '2027-05-10', org: '사설' },
       ...seq('m-mock-s1', '이해원 모의고사 시즌1', 3, { availableFrom: '2027-05-15', org: '사설' }, (i) => `이해원 모의고사 시즌1 ${i}회`),
       ...seq('m-mock-s2', '', 3, { availableFrom: '2027-08-10', org: '사설' }, (i) => `이해원 모의고사 시즌2 ${i}회`),
       ...seq('m-mock-s3', '', 3, { availableFrom: '2027-09-30', org: '사설' }, (i) => `이해원 모의고사 시즌3 ${i}회`),
       ...seq('m-mock-s4', '', 3, { availableFrom: '2027-10-14', org: '사설' }, (i) => `이해원 모의고사 시즌4 ${i}회`),
-      ...seq('m-mock-f', '', 3, { availableFrom: '2027-10-26', org: '사설' }, (i) => `이해원 모의고사 Final ${i}회`),
+      ...seq('m-mock-f', '', 2, { availableFrom: '2027-10-26', org: '사설' }, (i) => `이해원 모의고사 FINAL ${i}회`),
     ],
   },
   {

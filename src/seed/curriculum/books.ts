@@ -297,3 +297,39 @@ export const byChapter = (prefix: string, perChapter: number, heavy = [2, 7]): U
     const n = perChapter + (heavy.includes(i) ? 1 : 0);
     return Array.from({ length: n }, (_, k) => ({ id: `${prefix}-${i + 1}-${k + 1}`, title: `${name} (${k + 1}/${n})`, tentative: true }));
   });
+
+/* ───────── 최여름 BLZA SUMMER 2. 기출편 ─────────
+ * SOCIAL STUDIES Ⅰ(통합사회1) 목차: 대단원 시작 페이지 + 문항 수. 하루 약 11문항(강의+풀이+분석)
+ * 통합사회2(SOCIAL STUDIES Ⅱ) 목차는 아직 없어 대단원 순 임시 — 받으면 BLZA_PAST_2 에 같은 형식으로 */
+export const BLZA_PAST_1 = [
+  { no: 'Ⅰ', name: '통합적 관점', page: 6, q: 11 },
+  { no: 'Ⅱ', name: '인간, 사회, 환경과 행복', page: 12, q: 23 },
+  { no: 'Ⅲ', name: '자연환경과 인간', page: 20, q: 41 },
+  { no: 'Ⅳ', name: '문화와 다양성', page: 36, q: 23 },
+  { no: 'Ⅴ', name: '생활공간과 사회', page: 46, q: 26 },
+];
+export const BLZA_PAST_1_END = 55; // 추정 — 책 마지막 쪽으로 고쳐 주세요
+
+export function blzaPastUnits(prefix: string, perDay = 11): Unit[] {
+  const out: Unit[] = [];
+  BLZA_PAST_1.forEach((c, i) => {
+    const end = (BLZA_PAST_1[i + 1]?.page ?? BLZA_PAST_1_END + 1) - 1;
+    const pages = end - c.page + 1;
+    const n = Math.max(1, Math.ceil(c.q / perDay));
+    for (let k = 0; k < n; k++) {
+      const a = c.page + Math.round((pages * k) / n), b = c.page + Math.round((pages * (k + 1)) / n) - 1;
+      const q = Math.round((c.q * (k + 1)) / n) - Math.round((c.q * k) / n);
+      out.push({
+        id: `${prefix}-p1-${i + 1}-${k + 1}`,
+        title: `통사1 ${c.no} ${c.name}${n > 1 ? ` (${k + 1}/${n})` : ''} ${range(a, b)} · ${q}문항`,
+        estMin: Math.min(120, 40 + q * 4),
+      });
+    }
+  });
+  // 통합사회2: 목차 받기 전 임시 (대단원 2일씩, 시장경제 3일)
+  SOC_UNITS.slice(5).forEach((name, i) => {
+    const n = i === 2 ? 3 : 2;
+    for (let k = 0; k < n; k++) out.push({ id: `${prefix}-p2-${i + 1}-${k + 1}`, title: `${name} (${k + 1}/${n})`, tentative: true });
+  });
+  return out;
+}

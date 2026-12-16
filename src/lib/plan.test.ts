@@ -54,10 +54,10 @@ describe('커리 생성', () => {
     for (const [d, n] of [['2027-04-05', 1], ['2027-04-06', 0], ['2027-04-07', 1]] as const)
       expect((p.byDate[d] ?? []).filter((t) => t.trackId === 'kor-mock')).toHaveLength(n);
   });
-  it('정석준 SEASON ZERO·한완기는 교재 배송 후 12/18 시작', () => {
+  it('정석준 SEASON ZERO는 12/18, 한완기는 도착한 12/16 시작', () => {
     expect(p.byDate['2026-12-17'].some((t) => t.trackId === 'c-zero')).toBe(false);
     expect(p.byDate['2026-12-18'].some((t) => t.trackId === 'c-zero')).toBe(true);
-    expect(Object.values(p.byId).filter((t) => t.trackId === 'm-hwk').sort((a, b) => a.date.localeCompare(b.date))[0].date).toBe('2026-12-18');
+    expect(Object.values(p.byId).filter((t) => t.trackId === 'm-hwk').sort((a, b) => a.date.localeCompare(b.date))[0].date).toBe('2026-12-16');
   });
   it('과탐은 1학기 기말 이후 없음', () => {
     const after = Object.entries(p.byDate).filter(([d, ts]) => d > '2027-07-10' && ts.some((t) => t.subject === 'sci'));

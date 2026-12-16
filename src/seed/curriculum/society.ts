@@ -1,5 +1,5 @@
 import type { Track } from '../../lib/types';
-import { blzaConceptUnits, byChapter } from './books';
+import { blzaConceptUnits, blzaPastUnits, byChapter } from './books';
 import { privateSet, seq } from './helpers';
 
 // 통합사회: 대성마이맥 최여름 2028 커리 (BLZA SUMMER) + EBS. 12/15 ~ 수능 전, 비중 크게
@@ -30,9 +30,8 @@ export const SOCIETY: Track[] = [
     weekdays: [1, 3, 5],
     examMode: 'half',
     estMin: 70,
-    tentative: true,
-    note: '목차 받기 전: 대단원 순서로 3일씩(분량 큰 단원 4일). 개념편보다 한 박자 늦게 따라감',
-    units: byChapter('s-blza2', 3),
+    note: '통합사회1: SOCIAL STUDIES Ⅰ 목차(대단원 페이지·문항 수) 기준 하루 약 11문항. 통합사회2는 목차 받기 전 임시. 개념편보다 한 박자 늦게 따라감',
+    units: blzaPastUnits('s-blza2'),
   },
   {
     id: 's-ebs1',
