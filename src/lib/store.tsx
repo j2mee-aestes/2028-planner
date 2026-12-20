@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_SCHOOL, DEFAULT_TARGETS } from '../seed/calendar';
 import type { Backend } from './firebase';
-import { generatePlan, withReviews, type Plan } from './plan';
+import { generatePlan, pinnedFrom, withReviews, type Plan } from './plan';
 import type { AppData, DayRecord, Score, Settings, WrongNote } from './types';
 
 export const defaultSettings = (): Settings => ({
@@ -121,8 +121,10 @@ export function StoreProvider({ backend, children }: { backend: Backend; childre
 
   // 커리 생성은 일정 관련 설정이 바뀔 때만 다시 계산
   const s = data.settings;
-  const planKey = JSON.stringify([s.school, s.extraHolidays, s.extraOff, s.extraStudy]);
-  const basePlan = useMemo(() => generatePlan(s), [planKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 체크·삭제·옮김은 고정(pinned)으로 반영: 다시 짜기에서 그 할 일은 다시 배치하지 않음
+  const pinnedKey = useMemo(() => JSON.stringify(pinnedFrom(data.days)), [data.days]);
+  const planKey = JSON.stringify([s.school, s.extraHolidays, s.extraOff, s.extraStudy, pinnedKey]);
+  const basePlan = useMemo(() => generatePlan(s, undefined, { pinned: JSON.parse(pinnedKey) }), [planKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const plan = useMemo(() => withReviews(basePlan, data.wrongs), [basePlan, data.wrongs]);
 
   const day = useCallback((date: string) => normDay(data.days[date]), [data.days]);

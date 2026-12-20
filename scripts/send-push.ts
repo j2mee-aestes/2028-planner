@@ -5,7 +5,7 @@ import { cert, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { diffDays, kstToday } from '../src/lib/date';
-import { generatePlan, withReviews } from '../src/lib/plan';
+import { generatePlan, pinnedFrom, withReviews } from '../src/lib/plan';
 import { postponedList, tasksOf } from '../src/lib/stats';
 import type { AppData, DayRecord, Settings, WrongNote } from '../src/lib/types';
 import { DEFAULT_SCHOOL, DEFAULT_TARGETS, EXAM_DATE } from '../src/seed/calendar';
@@ -35,7 +35,7 @@ for (const doc of metas.docs) {
   const wrongs: Record<string, WrongNote> = {};
   (await db.collection(`users/${uid}/wrongs`).get()).forEach((d) => (wrongs[d.id] = d.data() as WrongNote));
   const data: AppData = { settings, days, scores: {}, wrongs };
-  const plan = withReviews(generatePlan(settings), wrongs);
+  const plan = withReviews(generatePlan(settings, undefined, { pinned: pinnedFrom(days) }), wrongs);
 
   let title = '2028 수능 플래너';
   let body: string;

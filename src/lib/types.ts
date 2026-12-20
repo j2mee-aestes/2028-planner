@@ -40,6 +40,8 @@ export interface Track {
   endDate?: string;
   /** true 면 학교 일정의 마지막 내신 종료일까지만 진행 */
   endAfterExams?: boolean;
+  /** 다시 짜기에서 밀린 분량을 이 날까지 따라잡음 (기본: 원래 끝나는 날 또는 CATCHUP_UNTIL) */
+  catchupBy?: string;
   /** 다른 트랙이 끝난 다음 날부터 시작 (앞쪽에 정의된 트랙만 지정 가능) */
   after?: string;
   perDay?: number;

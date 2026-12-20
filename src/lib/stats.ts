@@ -43,6 +43,7 @@ export function postponedList(plan: Plan, data: AppData): PostponedItem[] {
     for (const [id, e] of Object.entries(d.edits ?? {})) {
       if (!e.postponed || e.deleted || e.movedTo) continue;
       const t = plan.byId[id];
+      if (t && t.date !== date) continue; // 다시 짜기로 다른 날에 다시 배치된 커리 할 일
       const snap = e.snap ?? (t && { title: t.title, subject: t.subject, kind: t.kind });
       if (!snap) continue;
       out.push({ id, date, at: e.postponed, title: e.title ?? snap.title, subject: snap.subject, kind: snap.kind, custom: false, book: t?.book });

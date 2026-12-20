@@ -41,13 +41,14 @@ describe('단계', () => {
 
 describe('커리 생성', () => {
   const p = generatePlan(S);
+  const p0 = generatePlan(S, undefined, { replanFrom: '' }); // 다시 짜기 전 원래 일정
   it('금지일엔 할 일 없음', () => {
     for (const d of p.off.keys()) expect(p.byDate[d]).toBeUndefined();
   });
   it('겨울방학 국어·영어 모고 매일 1회', () => {
     for (const d of ['2026-12-15', '2026-12-16', '2027-01-10']) {
-      expect(p.byDate[d].filter((t) => t.trackId === 'kor-mock')).toHaveLength(1);
-      expect(p.byDate[d].filter((t) => t.trackId === 'eng-mock')).toHaveLength(1);
+      expect(p0.byDate[d].filter((t) => t.trackId === 'kor-mock')).toHaveLength(1);
+      expect(p0.byDate[d].filter((t) => t.trackId === 'eng-mock')).toHaveLength(1);
     }
   });
   it('내신기간 모고 월수금만', () => {
@@ -55,9 +56,9 @@ describe('커리 생성', () => {
       expect((p.byDate[d] ?? []).filter((t) => t.trackId === 'kor-mock')).toHaveLength(n);
   });
   it('정석준 SEASON ZERO는 12/18, 한완기는 도착한 12/16 시작', () => {
-    expect(p.byDate['2026-12-17'].some((t) => t.trackId === 'c-zero')).toBe(false);
-    expect(p.byDate['2026-12-18'].some((t) => t.trackId === 'c-zero')).toBe(true);
-    expect(Object.values(p.byId).filter((t) => t.trackId === 'm-hwk').sort((a, b) => a.date.localeCompare(b.date))[0].date).toBe('2026-12-16');
+    expect(p0.byDate['2026-12-17'].some((t) => t.trackId === 'c-zero')).toBe(false);
+    expect(p0.byDate['2026-12-18'].some((t) => t.trackId === 'c-zero')).toBe(true);
+    expect(Object.values(p0.byId).filter((t) => t.trackId === 'm-hwk').sort((a, b) => a.date.localeCompare(b.date))[0].date).toBe('2026-12-16');
   });
   it('과탐은 1학기 기말 이후 없음', () => {
     const after = Object.entries(p.byDate).filter(([d, ts]) => d > '2027-07-10' && ts.some((t) => t.subject === 'sci'));
@@ -206,4 +207,31 @@ it('BLZA 개념편 PART1 p.6~163 · PART2 p.6~185 빠짐·겹침 없이', () => 
     }).sort((x, y) => x - y);
     expect(ps[0]).toBe(6); expect(ps.at(-1)).toBe(end); expect(new Set(ps).size).toBe(ps.length); expect(ps.length).toBe(end - 5);
   }
+});
+
+describe('다시 짜기 (12/22부터)', () => {
+  const p0 = generatePlan(S, undefined, { replanFrom: '' });
+  const hwk = Object.values(p0.byId).filter((t) => t.trackId === 'm-hwk').sort((a, b) => a.date.localeCompare(b.date));
+  const done = hwk[0];
+  const deleted = hwk[1];
+  const p = generatePlan(S, undefined, { pinned: { [done.id]: done.date, [deleted.id]: null } });
+  it('12/22 전에는 체크한 할 일만 남음', () => {
+    for (const [d, ts] of Object.entries(p.byDate)) if (d < '2026-12-22') expect(ts.map((t) => t.id)).toEqual([done.id]);
+  });
+  it('못 한 할 일은 12/22부터 다시 배치, 삭제한 건 빠짐', () => {
+    expect(p.byId[hwk[2].id].date >= '2026-12-22').toBe(true);
+    expect(p.byId[deleted.id]).toBeUndefined();
+  });
+  it('밀린 분량을 따라잡아 끝나는 날은 원래와 거의 같음', () => {
+    for (const s0 of p0.stats) {
+      const s1 = p.stats.find((x) => x.track.id === s0.track.id)!;
+      expect(s1.assigned).toBe(s0.assigned);
+      if (s0.last && s1.last) expect((+new Date(s1.last) - +new Date(s0.last)) / 864e5).toBeLessThanOrEqual(3);
+    }
+  });
+  it('다시 배치된 미룬 할 일은 미룬 목록에서 빠짐', () => {
+    const t = hwk[3];
+    const day = { checks: {}, edits: { [t.id]: { postponed: t.date } }, custom: [], logs: [] };
+    expect(postponedList(p, { settings: S, days: { [t.date]: day }, scores: {}, wrongs: {} })).toHaveLength(0);
+  });
 });

@@ -49,6 +49,7 @@ export const MATH: Track[] = [
     phases: ['winter', 'sem1', 'exam'],
     startDate: '2026-12-16', // 교재 도착 (12/16)
     perDay: 3, // 1월 중순 완료 목표
+    catchupBy: '2027-01-16', // 12/15~21 밀린 분량 포함
     examMode: 'half',
     estMin: 90,
     note: '2028 한완기 평가원·수능 3권 차례·페이지 기준. Part0→3 순서로 대수·미적Ⅰ·확통을 하루씩 번갈아. 차례는 curriculum/books.ts',

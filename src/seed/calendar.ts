@@ -1,6 +1,10 @@
 import type { Holiday, SchoolCalendar } from '../lib/types';
 
 export const PLAN_START = '2026-12-15';
+/** 다시 짜기: 이 날 전에 못 한 커리 할 일(미룬 일 포함)은 이 날부터 다시 배치. 체크한 일은 그 날짜에 고정 */
+export const REPLAN_FROM = '2026-12-22';
+/** 밀린 분량은 이 날까지(트랙이 원래 끝나는 날이 더 빠르면 그날까지) 나눠서 더 넣어 원래 일정을 따라잡음 */
+export const CATCHUP_UNTIL = '2027-01-31';
 export const PLAN_END = '2027-11-17'; // 수능 전날
 export const EXAM_DATE = '2027-11-18'; // 2028학년도 수능 (교육부 2025-06-02 발표)
 
