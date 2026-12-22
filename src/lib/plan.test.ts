@@ -148,7 +148,7 @@ describe('타이머·연습 기간', () => {
 
 describe('국어·영어 모고 큐 (2021~ 기출 → 평가원 2회독 → 씨뮬 → 사설, 9/1 평가원 3회독)', () => {
   const p = generatePlan(S);
-  for (const [tr, pre, y, n1] of [['kor-mock', 'k', 2023, 35], ['eng-mock', 'e', 2021, 49]] as const) {
+  for (const [tr, pre, y, n1] of [['kor-mock', 'k', 2022, 42], ['eng-mock', 'e', 2021, 49]] as const) {
     const ts = Object.values(p.byId).filter((t) => t.trackId === tr).sort((a, b) => a.date.localeCompare(b.date));
     it(`${tr}: 첫 회차는 ${y}학년도 3월 학평, 평가원 3회독은 9/1 시작`, () => {
       expect(ts[0].id).toBe(`${tr}:${pre}-e${y}-3`);
