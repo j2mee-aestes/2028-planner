@@ -42,6 +42,8 @@ export interface Track {
   endAfterExams?: boolean;
   /** 다시 짜기에서 밀린 분량을 이 날까지 따라잡음 (기본: 원래 끝나는 날 또는 CATCHUP_UNTIL) */
   catchupBy?: string;
+  /** 다시 짜기에서 밀린 분량을 더 넣지 않고 그냥 이어서 진행 */
+  noCatchup?: boolean;
   /** 다른 트랙이 끝난 다음 날부터 시작 (앞쪽에 정의된 트랙만 지정 가능) */
   after?: string;
   perDay?: number;

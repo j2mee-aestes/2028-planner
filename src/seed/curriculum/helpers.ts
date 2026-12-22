@@ -18,9 +18,9 @@ const PG = [['6', '6월 모평'], ['9', '9월 모평'], ['s', '수능']] as cons
  * 2회독: 2021~2027학년도 평가원만 다시 (분석 위주)
  * 3회독(pastExamRound3): 평가원만 한 번 더 — 9/1(하반기 모평 직후)부터
  */
-export function pastExamUnits(prefix: string, reviewMin: number): Unit[] {
+export function pastExamUnits(prefix: string, reviewMin: number, fromYear = 2021): Unit[] {
   const out: Unit[] = [];
-  for (let y = 2021; y <= 2027; y++) {
+  for (let y = fromYear; y <= 2027; y++) {
     const covid = y === 2021; // 2020년 시행: 코로나로 학평 일정 변동
     const edu = (m: number, label: string) =>
       out.push({ id: `${prefix}-e${y}-${m}`, title: `${y - 1}년 ${label} 고3 학평 (${y}학년도)`, org: '교육청', tentative: covid || undefined, book: '학평 기출' });

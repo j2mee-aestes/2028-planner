@@ -148,15 +148,16 @@ describe('타이머·연습 기간', () => {
 
 describe('국어·영어 모고 큐 (2021~ 기출 → 평가원 2회독 → 씨뮬 → 사설, 9/1 평가원 3회독)', () => {
   const p = generatePlan(S);
-  for (const [tr, pre] of [['kor-mock', 'k'], ['eng-mock', 'e']] as const) {
+  for (const [tr, pre, y, n1] of [['kor-mock', 'k', 2023, 35], ['eng-mock', 'e', 2021, 49]] as const) {
     const ts = Object.values(p.byId).filter((t) => t.trackId === tr).sort((a, b) => a.date.localeCompare(b.date));
-    it(`${tr}: 첫 회차는 2021학년도 3월 학평, 평가원 3회독은 9/1 시작`, () => {
-      expect(ts[0].id).toBe(`${tr}:${pre}-e2021-3`);
+    it(`${tr}: 첫 회차는 ${y}학년도 3월 학평, 평가원 3회독은 9/1 시작`, () => {
+      expect(ts[0].id).toBe(`${tr}:${pre}-e${y}-3`);
+      if (tr === 'kor-mock') expect(ts[0].date).toBe('2026-12-22');
       expect(ts.find((t) => t.id.includes('-r3-'))!.date).toBe('2027-09-01');
       const iR2 = ts.findIndex((t) => t.id.includes('-r2-'));
       const iSimul = ts.findIndex((t) => t.id.includes('simul'));
-      expect(iR2).toBe(49);
-      expect(iSimul).toBe(70);
+      expect(iR2).toBe(n1);
+      expect(iSimul).toBe(n1 + 21);
     });
   }
 });
@@ -224,6 +225,7 @@ describe('다시 짜기 (12/22부터)', () => {
   });
   it('밀린 분량을 따라잡아 끝나는 날은 원래와 거의 같음', () => {
     for (const s0 of p0.stats) {
+      if (s0.track.noCatchup) continue; // 새로 시작하는 트랙(국어 모고)은 따라잡기 없음
       const s1 = p.stats.find((x) => x.track.id === s0.track.id)!;
       expect(s1.assigned).toBe(s0.assigned);
       if (s0.last && s1.last) expect((+new Date(s1.last) - +new Date(s0.last)) / 864e5).toBeLessThanOrEqual(3);

@@ -156,7 +156,7 @@ export function generatePlan(settings: Settings, tracks: Track[] = CURRICULUM, o
       if (prev && addDays(prev, 1) > start) start = addDays(prev, 1);
     }
     // 다시 짜기: 다시 시작하는 날 전에 있던 못 한 할 일 수 → 따라잡기 기간에 나눠 더 넣음
-    const backlog = base && !t.blocks
+    const backlog = base && !t.blocks && !t.noCatchup
       ? Object.values(base.byId).filter((x) => x.trackId === t.id && x.date < replan && !isPinned(x.id)).length
       : 0;
     if (replan && !t.blocks && start < replan) start = replan;
